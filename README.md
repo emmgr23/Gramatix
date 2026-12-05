@@ -1,4 +1,4 @@
-# Grammatix
+# Gramatix
 
 A macOS app that corrects, explains and translates whatever text you have
 selected, anywhere on your Mac. Hold the right mouse button on a selection and
@@ -6,7 +6,7 @@ a card appears: the corrected sentence, the rule you broke and why, a handful of
 translations, a rephrasing. It works in any application, because it reads the
 selection through Accessibility rather than through a plugin.
 
-Grammatix has no backend for corrections. It talks directly to whichever model
+Gramatix has no backend for corrections. It talks directly to whichever model
 provider you point it at, with **your** API key, stored in the macOS Keychain.
 Nothing is logged anywhere but your own machine, and no text passes through a
 server of mine, because there isn't one.
@@ -32,20 +32,20 @@ way it is, the answer is usually three lines above it.
 ## Build
 
 ```sh
-git clone https://github.com/emmgr23/Grammatix.git
-cd Grammatix
-open GrammatixV2.xcodeproj
+git clone https://github.com/emmgr23/Gramatix.git
+cd Gramatix
+open Gramatix.xcodeproj
 ```
 
 Set your own signing team in the target's Signing & Capabilities tab, then
 build and run. There are no package dependencies: the project is plain SwiftUI
 and AppKit, 61 files, around 27 000 lines.
 
-The target carries one entitlement, `GrammatixV2/GrammatixV2.entitlements`: the
-CloudKit container `iCloud.com.emm.Grammatix`, which belongs to my developer
+The target carries one entitlement, `Gramatix/Gramatix.entitlements`: the
+CloudKit container `iCloud.com.emm.Gramatix`, which belongs to my developer
 account and which your build cannot write to. A fork has two sensible options:
 point the entitlement at a container of your own and import
-`CloudKit/grammatix-feature.ckdb` into it (see
+`CloudKit/gramatix-feature.ckdb` into it (see
 `CloudKit/FEATURE_CLOUDKIT.md`), or clear the `CODE_SIGN_ENTITLEMENTS` build
 setting, which leaves everything working except the Feature and Report tabs.
 
@@ -54,11 +54,11 @@ setting, which leaves everything working except the Feature and Report tabs.
 1. Open Settings and add a connection: pick a provider, paste your API key,
    choose a model. The key goes straight into the Keychain and never into a
    file.
-2. Add a second connection if you can. Grammatix fails over to it in twelve
+2. Add a second connection if you can. Gramatix fails over to it in twelve
    seconds when the first one queues your request, which gateways do more often
    than you would like.
 3. Grant Accessibility in System Settings, Privacy & Security, Accessibility.
-   Grammatix needs it to read the selected text and to write the correction
+   Gramatix needs it to read the selected text and to write the correction
    back. The permission is tied to the app's signature, so it is asked again
    after an update signed with a different identity.
 
