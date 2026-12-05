@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	  GRAMMATIX N'EST PAS EN BAC À SABLE, ET CE N'EST PAS UN OUBLI.
+	  L'application lit le texte sélectionné dans n'importe quelle autre
+	  application (API d'Accessibilité) : le bac à sable interdit exactement ça.
+	  CloudKit, lui, n'exige pas le bac à sable sur macOS avec une signature
+	  Developer ID + runtime durci. C'est ce qui permet au tableau Feature et aux
+	  signalements de vivre dans iCloud sans rien changer au reste.
+	-->
+	<key>com.apple.developer.icloud-container-environment</key>
+	<string>Production</string>
+	<key>com.apple.developer.icloud-container-identifiers</key>
+	<array>
+		<string>iCloud.com.emm.Grammatix</string>
+	</array>
+	<key>com.apple.developer.icloud-services</key>
+	<array>
+		<string>CloudKit</string>
+	</array>
+</dict>
+</plist>

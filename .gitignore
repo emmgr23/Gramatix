@@ -1,0 +1,34 @@
+# ── Xcode ──────────────────────────────────────────────
+build/
+DerivedData/
+*.xcuserstate
+*.xcuserdatad/
+xcuserdata/
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# ── macOS ──────────────────────────────────────────────
+.DS_Store
+
+# ── Swift Package Manager ──────────────────────────────
+.build/
+.swiftpm/
+
+# ── Restes de la V1, hors du périmètre compilé ─────────
+_to_delete/
+
+# ── Distribution : jamais dans le dépôt ────────────────
+# Certificats, clés de signature Sparkle, profils.
+*.p12
+*.cer
+*.certSigningRequest
+*.provisionprofile
+*.mobileprovision
+dsa_priv.pem
+eddsa_priv.*
+dist/
+*.dmg
+*.zip

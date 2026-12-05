@@ -1,0 +1,119 @@
+DEFINE SCHEMA
+
+    CREATE ROLE Admin;
+
+    RECORD TYPE Demande (
+        "___createTime" TIMESTAMP QUERYABLE SORTABLE,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        auteur          STRING,
+        detail          STRING,
+        langue          STRING,
+        titre           STRING,
+        GRANT READ, CREATE, WRITE TO Admin,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE Voix (
+        "___createTime" TIMESTAMP QUERYABLE SORTABLE,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        demande         STRING QUERYABLE,
+        GRANT READ, CREATE, WRITE TO Admin,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE Suite (
+        "___createTime" TIMESTAMP QUERYABLE SORTABLE,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        demande         STRING QUERYABLE,
+        epingle         INT64,
+        fusion          STRING,
+        reponse         STRING,
+        statut          STRING,
+        version         STRING,
+        GRANT READ, CREATE, WRITE TO Admin,
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE Commentaire (
+        "___createTime" TIMESTAMP QUERYABLE SORTABLE,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        auteur          STRING,
+        demande         STRING QUERYABLE,
+        texte           STRING,
+        GRANT READ, CREATE, WRITE TO Admin,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE Signalement (
+        "___createTime" TIMESTAMP QUERYABLE SORTABLE,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        commentaire     STRING,
+        demande         STRING QUERYABLE,
+        raison          STRING,
+        vise            STRING,
+        GRANT READ, CREATE, WRITE TO Admin,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud"
+    );
+
+    RECORD TYPE Rapport (
+        "___createTime" TIMESTAMP QUERYABLE SORTABLE,
+        "___createdBy"  REFERENCE QUERYABLE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP QUERYABLE SORTABLE,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        appareil        STRING,
+        auteur          STRING,
+        contexte        STRING,
+        corrige         STRING,
+        derniere        TIMESTAMP,
+        dernier         INT64,
+        erreurs         INT64,
+        etat            STRING QUERYABLE,
+        fil             STRING,
+        journaux        LIST<ASSET>,
+        lignes          INT64,
+        titre           STRING,
+        GRANT READ, CREATE, WRITE TO Admin,
+        GRANT READ, WRITE TO "_creator",
+        GRANT CREATE TO "_icloud"
+    );
+
+    RECORD TYPE Users (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        roles           LIST<INT64>,
+        GRANT WRITE TO "_creator",
+        GRANT READ TO "_world"
+    );
