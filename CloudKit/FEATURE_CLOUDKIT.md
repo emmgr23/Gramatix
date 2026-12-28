@@ -92,3 +92,29 @@ soi même. Ici les deux écrivent la même fiche, que les deux peuvent lire.
 
 Les trois s'ajoutent sans toucher à ce qui existe : un type de plus dans le `.ckdb`, un
 import, un déploiement.
+
+## 7. État du conteneur officiel
+
+`iCloud.com.emm.Gramatix` est déployé en Production depuis le 28 décembre 2026 : les sept
+types y existent, avec leurs index et leurs rôles. Les étapes ci dessus ne servent donc qu'à
+celui qui crée son propre conteneur.
+
+Un détail qui fait perdre une heure si on l'ignore : **le schéma ne se modifie qu'en
+Développement.** En Production, Import Schema et Deploy Schema Changes sont grisés. L'ordre
+est toujours le même : importer le `.ckdb` dans Développement, puis Deploy Schema Changes
+vers Production. Tant que rien n'a été déployé, l'environnement Production n'existe pas
+vraiment et l'application reçoit `CKError 10, Invalid bundle ID for container`, un message
+qui accuse le mauvais coupable : l'identifiant de l'application est correct, c'est
+l'environnement qui est vide.
+
+Pour vérifier que tout tient, lancer l'application et lire la console. Trois lignes
+suffisent, et aucune erreur CloudKit ne doit apparaître :
+
+```
+[Gramatix][feature] ce compte iCloud est _xxxxxxxxxxxxxxxx
+[Gramatix][feature] 0 demande(s), 0 vote(s), … vus par l'admin
+[Gramatix][signaler] admin : 0 signalement(s) en tout
+```
+
+La première ligne donne l'identifiant à coller dans `BoardAdmin.accounts`. Si elle est suivie
+de « ce compte n'est pas dans BoardAdmin.accounts », c'est qu'il reste à le faire.
