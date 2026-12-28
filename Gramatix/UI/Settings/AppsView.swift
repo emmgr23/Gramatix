@@ -81,9 +81,13 @@ private struct OtherApp: Identifiable {
               blurb: BoardText(en: "Watches what starts on its own and what talks to the internet, and explains it.",
                                fr: "Surveille ce qui démarre tout seul et ce qui parle à internet, et l'explique."),
               link: "https://github.com/emmgr23/vigyl", store: "GitHub"),
+        // EKO EST L'ANCIEN ENKI AUDIO, et le dossier Xcode/Eko est un vieux
+        // projet Raspberry dont le nom a été repris. La carte montrait donc
+        // l'icône et le texte du mauvais projet : un outil réseau, là où c'est
+        // un studio audio. Icône et capture viennent de MaskDot.
         .init(id: "eko", name: "Eko", platforms: "Mac",
-              blurb: BoardText(en: "See every host on your own network, its open ports and what they run.",
-                               fr: "Voir chaque machine de ton propre réseau, ses ports ouverts et ce qui tourne dessus."),
+              blurb: BoardText(en: "Capture the sound of any app or the whole Mac, shape it, and send it anywhere.",
+                               fr: "Capter le son de n'importe quelle application ou de tout le Mac, le travailler, l'envoyer où tu veux."),
               link: "https://github.com/emmgr23/eko", store: "GitHub"),
     ]
 
