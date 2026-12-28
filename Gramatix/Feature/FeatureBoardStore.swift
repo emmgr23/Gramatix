@@ -211,10 +211,7 @@ final class FeatureBoardStore: ObservableObject {
 
         let status = try? await BoardCloud.container.accountStatus()
         canPost = status == .available
-        if canPost, me == nil {
-            me = try? await BoardCloud.container.userRecordID().recordName
-            if let me { featureLog("ce compte iCloud est \(me)") }
-        }
+        if canPost { await resolveMe() }
 
         do {
             let asked = try await all(Kind.request)
@@ -869,11 +866,38 @@ final class FeatureBoardStore: ObservableObject {
     /// lit seulement s'il a déjà proposé quelque chose, pour voir si Emm a
     /// répondu. Les autres ne paient aucune requête.
     func checkQuietly() async {
-        if me == nil, (try? await BoardCloud.container.accountStatus()) == .available {
-            me = try? await BoardCloud.container.userRecordID().recordName
-        }
+        await resolveMe()
         guard isAdmin || hasEverPosted else { return }
         await refresh()
+    }
+
+    /// LE SEUL ENDROIT QUI DEMANDE SON NOM AU COMPTE, ET C'EST LUI QUI L'ÉCRIT.
+    ///
+    /// Il y en avait deux, et ils se marchaient dessus (28/12). `checkQuietly`
+    /// tourne au lancement de l'application et posait `me` sans rien dire ;
+    /// `load`, qui écrivait la ligne de journal, trouvait alors `me` déjà
+    /// rempli et sautait l'écriture. La ligne « ce compte iCloud est _xxxx »
+    /// n'apparaissait donc JAMAIS, alors que l'étape 4 de
+    /// `CloudKit/FEATURE_CLOUDKIT.md` demande précisément de la relever pour se
+    /// donner le rôle Admin dans la console. Un seul chemin, une seule ligne,
+    /// écrite la première fois que le nom est connu.
+    @discardableResult
+    private func resolveMe() async -> String? {
+        if let me { return me }
+        guard (try? await BoardCloud.container.accountStatus()) == .available else { return nil }
+        guard let name = try? await BoardCloud.container.userRecordID().recordName else { return nil }
+        me = name
+        featureLog("ce compte iCloud est \(name)")
+        // ET CE QU'IL FAUT EN FAIRE, DIT SUR PLACE. Sans cette seconde ligne,
+        // l'identifiant est dans le journal et sa raison d'être est dans un
+        // fichier Markdown que personne n'a sous les yeux au moment où il
+        // apparaît.
+        if !BoardAdmin.accounts.contains(name) {
+            featureLog("ce compte n'est pas dans BoardAdmin.accounts : pour tenir le tableau, "
+                       + "lui donner le rôle Admin dans la console CloudKit (type Users, base "
+                       + "Public) puis coller « \(name) » dans FeatureCommon.swift")
+        }
+        return name
     }
 
     // MARK: Écrire
