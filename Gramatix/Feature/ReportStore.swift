@@ -188,6 +188,7 @@ final class ReportStore: ObservableObject {
     /// Lecture discrète au lancement : seulement pour qui a déjà envoyé un
     /// rapport, ou l'Admin. Les autres ne paient aucune requête.
     func checkQuietly() async {
+        guard BoardCloud.isEntitled else { return }
         let posted = UserDefaults.standard.bool(forKey: Self.postedKey)
         guard posted || BoardAdmin.isAdmin(me?.recordName) || BoardAdmin.isAdmin(nil) else { return }
         await refresh()
@@ -200,6 +201,13 @@ final class ReportStore: ObservableObject {
     }
 
     private func load() async {
+        // Même garde que dans le tableau Feature : sans le droit CloudKit, le
+        // premier appel au conteneur ferait tomber l'application.
+        guard BoardCloud.isEntitled else {
+            problem = bt(BoardPhrase.noEntitlement)
+            signedIn = false
+            return
+        }
         guard !loading else { return }
         loading = true
         defer { loading = false }
@@ -374,6 +382,7 @@ final class ReportStore: ObservableObject {
 
     /// Envoie un nouveau rapport. Rend son identifiant, nil si iCloud a refusé.
     func submit(text: String, attachLog: Bool, context: String) async -> String? {
+        guard BoardCloud.isEntitled else { problem = bt(BoardPhrase.noEntitlement); return nil }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !sending else { return nil }
         guard signedIn else { problem = bt(BoardPhrase.signIn); return nil }

@@ -205,6 +205,13 @@ final class FeatureBoardStore: ObservableObject {
     }
 
     private func load() async {
+        // SANS LE DROIT CLOUDKIT, ON NE TOUCHE À RIEN. Le premier appel à
+        // `CKContainer` tuerait le processus, voir `BoardCloud.isEntitled`.
+        guard BoardCloud.isEntitled else {
+            problem = bt(BoardPhrase.noEntitlement)
+            canPost = false
+            return
+        }
         guard !loading else { return }
         loading = true
         defer { loading = false }
@@ -866,6 +873,7 @@ final class FeatureBoardStore: ObservableObject {
     /// lit seulement s'il a déjà proposé quelque chose, pour voir si Emm a
     /// répondu. Les autres ne paient aucune requête.
     func checkQuietly() async {
+        guard BoardCloud.isEntitled else { return }
         await resolveMe()
         guard isAdmin || hasEverPosted else { return }
         await refresh()
@@ -883,6 +891,7 @@ final class FeatureBoardStore: ObservableObject {
     /// écrite la première fois que le nom est connu.
     @discardableResult
     private func resolveMe() async -> String? {
+        guard BoardCloud.isEntitled else { return nil }
         if let me { return me }
         guard (try? await BoardCloud.container.accountStatus()) == .available else { return nil }
         guard let name = try? await BoardCloud.container.userRecordID().recordName else { return nil }

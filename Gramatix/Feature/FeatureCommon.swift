@@ -59,6 +59,7 @@
 //
 
 import CloudKit
+import Security
 import SwiftUI
 
 // MARK: - Le conteneur
@@ -87,6 +88,44 @@ enum BoardCloud {
     nonisolated static func cancelled(_ error: Error) -> Bool {
         (error as? CKError)?.code == .operationCancelled || error is CancellationError
     }
+
+    // ========================================================================
+    // CETTE COPIE A-T-ELLE LE DROIT D'OUVRIR CLOUDKIT ?
+    // ========================================================================
+    //
+    // LA QUESTION N'EST PAS THÉORIQUE : SANS CE TEST, L'APPLICATION MEURT AU
+    // LANCEMENT (28/12). Compilée sans ses entitlements, le premier appel à
+    // `CKContainer` fait tomber le processus. Le journal ne laisse qu'une
+    // ligne derrière lui : « In order to use CloudKit, your process must have
+    // a com.apple.developer.icloud-services entitlement », puis macOS affiche
+    // « Gramatix quit unexpectedly ».
+    //
+    // ET CE N'EST PAS UN CAS TORDU, C'EST CE QUE LE README CONSEILLE. Il dit
+    // à qui veut forker le projet de vider `CODE_SIGN_ENTITLEMENTS`, puisque
+    // le conteneur `iCloud.com.emm.Gramatix` ne lui appartient pas. Autrement
+    // dit, la configuration recommandée à tout contributeur produisait une
+    // application qui plante au démarrage.
+    //
+    // Le droit est lu dans la signature de la copie qui tourne, une fois pour
+    // toutes. Pas de `try`, pas de `catch` : une exception Objective-C levée
+    // par CloudKit ne se rattrape pas en Swift, il faut donc ne jamais
+    // l'appeler plutôt que d'espérer la survivre.
+    static let isEntitled: Bool = {
+        var code: SecCode?
+        guard SecCodeCopySelf([], &code) == errSecSuccess, let code else { return false }
+        var staticCode: SecStaticCode?
+        guard SecCodeCopyStaticCode(code, [], &staticCode) == errSecSuccess,
+              let staticCode else { return false }
+        var info: CFDictionary?
+        guard SecCodeCopySigningInformation(staticCode,
+                                            SecCSFlags(rawValue: kSecCSSigningInformation),
+                                            &info) == errSecSuccess,
+              let dictionary = info as? [String: Any],
+              let entitlements = dictionary[kSecCodeInfoEntitlementsDict as String] as? [String: Any],
+              let services = entitlements["com.apple.developer.icloud-services"] as? [String]
+        else { return false }
+        return services.contains("CloudKit")
+    }()
 }
 
 // MARK: - Les phrases
@@ -459,6 +498,9 @@ enum BoardPhrase {
         fr: "Privé : toi et le développeur seuls pouvez lire ça.")
     static let statusChanged = BoardText(en: "State changed to {s}", fr: "État passé à {s}")
     static let unread = BoardText(en: "New answer", fr: "Nouvelle réponse")
+    static let noEntitlement = BoardText(
+        en: "This build has no CloudKit entitlement, so the shared board is off. A fork needs its own container: see CloudKit/FEATURE_CLOUDKIT.md.",
+        fr: "Cette compilation n'a pas le droit CloudKit, donc le tableau partagé est éteint. Un fork a besoin de son propre conteneur : voir CloudKit/FEATURE_CLOUDKIT.md.")
 
     // MARK: Mes applications
 
