@@ -90,6 +90,7 @@ final class ServiceContainer: ObservableObject {
             .merge(with: history.objectWillChange)
             .merge(with: featureBoard.objectWillChange)
             .merge(with: reports.objectWillChange)
+            .merge(with: AppUpdate.shared.objectWillChange)
             .merge(with: memory.objectWillChange)
             .merge(with: usage.objectWillChange)
             .merge(with: lookupStats.objectWillChange)
@@ -207,6 +208,13 @@ final class ServiceContainer: ObservableObject {
             await featureBoard.checkQuietly()
             await reports.checkQuietly()
         }
+
+        // LA RECHERCHE DE MISE À JOUR NE TOURNE QUE DANS L'APP INSTALLÉE.
+        // `start()` s'arrête de lui-même si Gramatix est lancée depuis Xcode
+        // ou depuis le dossier des téléchargements : il n'y aurait rien à
+        // remplacer, et proposer une mise à jour à quelqu'un qui vient de
+        // compiler n'aurait aucun sens.
+        AppUpdate.shared.start()
     }
 
     func stop() {

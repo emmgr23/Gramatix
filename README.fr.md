@@ -200,6 +200,8 @@ Deux onglets, et ils remplacent un Discord que personne ne lisait.
 
 Gramatix est signé avec un Developer ID et notarisé par Apple. L'interface existe en dix langues.
 
+**Il se met à jour tout seul.** Quand une nouvelle version est publiée ici, Gramatix la propose dans Réglages, Général, Mise à jour. Il demande une fois par jour à GitHub, sans compte et sans rien sur toi, et un interrupteur coupe ça. Il n'installe rien sans ton clic, et rien qui ne soit signé par la même équipe que la copie qui tourne.
+
 **C'est une première version.** Elle est utilisée tous les jours sur le Mac de son auteur. Si quelque chose ne va pas, ou si tu as une idée, passe par les onglets Signaler et Feature dans l'application.
 
 ## Vie privée

@@ -694,6 +694,10 @@ struct GeneralSettingsView: View {
                 }
             }
 
+            Section("Updates") {
+                UpdateCard()
+            }
+
             // LE SIGNALEMENT A SON ONGLET, ET N'EST PLUS UN BOUT DE RÉGLAGE.
             //
             // Il vivait ici, en bas de la page Général, derrière un bouton

@@ -200,6 +200,8 @@ Two tabs, and they replace a Discord server that nobody read.
 
 Gramatix is signed with a Developer ID and notarized by Apple. The interface is available in ten languages.
 
+**It updates itself.** When a new version is published here, Gramatix offers it in Settings, General, Updates. It asks GitHub once a day, with no account and nothing about you, and a switch turns that off. It installs nothing without your click, and nothing that is not signed by the same team as the copy you are running.
+
 **This is an early version.** It has been used every day on its author's Mac. If something is wrong, or you have an idea, use the Report and Feature tabs in the app.
 
 ## Privacy

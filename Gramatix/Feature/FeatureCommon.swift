@@ -99,7 +99,7 @@ enum BoardCloud {
 /// se résout sur la langue du système au lancement, alors que Gramatix laisse
 /// choisir sa langue d'interface dans les réglages. Les phrases restent donc
 /// dans le module, comme dans KVM et dans Silim.
-struct BoardText {
+struct BoardText: Sendable {
     let en: String
     let fr: String
 }
@@ -107,7 +107,10 @@ struct BoardText {
 /// La phrase dans la langue d'interface choisie. Toute langue pas encore écrite
 /// retombe sur l'anglais, exactement comme `UIText` : l'interface n'est jamais
 /// cassée, elle n'est pas encore traduite.
-func bt(_ text: BoardText) -> String {
+/// `nonisolated` : la mise à jour automatique lit ses phrases depuis des
+/// fonctions hors du fil principal (vérification de signature, téléchargement).
+/// Lire une clé de `UserDefaults` est sûr depuis n'importe quel fil.
+nonisolated func bt(_ text: BoardText) -> String {
     UserDefaults.standard.string(forKey: "appLanguage") == "French" ? text.fr : text.en
 }
 
@@ -469,4 +472,27 @@ enum BoardPhrase {
     static let appsAvailable = BoardText(en: "Available now", fr: "Disponibles")
     static let appsComingSoon = BoardText(en: "Coming soon", fr: "Bientôt")
     static let appsSoonBadge = BoardText(en: "Coming soon", fr: "Bientôt")
+
+    // MARK: Mise à jour
+
+    static let updateTitle = BoardText(en: "Updates", fr: "Mise à jour")
+    static let updateCurrent = BoardText(en: "You are running Gramatix {v}.",
+                                         fr: "Tu utilises Gramatix {v}.")
+    static let updateCheckNow = BoardText(en: "Check now", fr: "Chercher maintenant")
+    static let updateDaily = BoardText(en: "Look for a new version once a day",
+                                       fr: "Chercher une nouvelle version une fois par jour")
+    static let updateDailyWhy = BoardText(
+        en: "One request a day to GitHub, with no account and nothing about you. Turn it off and Gramatix never contacts it on its own.",
+        fr: "Une demande par jour à GitHub, sans compte et sans rien sur toi. Décoche et Gramatix ne le contacte plus de lui-même.")
+    static let updateReady = BoardText(en: "Gramatix {v} is available",
+                                       fr: "Gramatix {v} est disponible")
+    static let updateInstall = BoardText(en: "Install", fr: "Installer")
+    static let updateNotesPage = BoardText(en: "Release page", fr: "Page de la version")
+    static let updateHow = BoardText(
+        en: "Gramatix downloads it, checks that it is signed by the same team and that macOS would open it, then replaces itself and reopens. Nothing is installed without this click.",
+        fr: "Gramatix la télécharge, vérifie qu'elle est signée par la même équipe et que macOS accepterait de l'ouvrir, puis se remplace et se rouvre. Rien ne s'installe sans ce clic.")
+    static let updateDownloading = BoardText(en: "Downloading…", fr: "Téléchargement…")
+    static let updateChecking = BoardText(en: "Checking the signature…", fr: "Vérification de la signature…")
+    static let updateReplacing = BoardText(en: "Installing, Gramatix will reopen…",
+                                           fr: "Installation, Gramatix va se rouvrir…")
 }

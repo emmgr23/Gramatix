@@ -7,12 +7,79 @@
     " " : {
 
     },
-    "%@ %lld" : {
+    "— if it's not better," : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "— si no mejora,"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "— si ce n'est pas mieux,"
+          }
+        }
+      }
+    },
+    "· %@" : {
+
+    },
+    "· %@ %lld" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ %2$lld"
+            "value" : "· %1$@ %2$lld"
+          }
+        }
+      }
+    },
+    "· %@ word" : {
+
+    },
+    "· %lld%%" : {
+
+    },
+    "“%@”. Your reason tells Gramatix whether to regenerate a better rule, put it aside, or clean it out together with its cards." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@». Tu motivo le indica a Gramatix si regenerar una regla mejor, apartarla o eliminarla junto con sus tarjetas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ ». Ta raison indique à Gramatix s'il faut régénérer une meilleure règle, la mettre de côté, ou la supprimer avec ses cartes."
+          }
+        }
+      }
+    },
+    "“%@”. Your reason tells SyntaX whether to regenerate a better rule, put it aside, or clean it out together with its cards." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ ». Ta raison indique à SyntaX s'il faut régénérer une meilleure règle, la mettre de côté, ou la supprimer avec ses cartes."
+          }
+        }
+      }
+    },
+    "/100" : {
+
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
           }
         }
       }
@@ -23,6 +90,26 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ (%2$lld)"
+          }
+        }
+      }
+    },
+    "%@ %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$lld"
+          }
+        }
+      }
+    },
+    "%@ ×%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ ×%2$lld"
           }
         }
       }
@@ -39,49 +126,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clé API %@"
-          }
-        }
-      }
-    },
-    "%@ · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · %2$@"
-          }
-        }
-      }
-    },
-    "%@ ×%lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ ×%2$lld"
-          }
-        }
-      }
-    },
-    "%@%lld%% vs previous week" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@%2$lld%% vs previous week"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@%lld %% frente a la semana anterior"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@%lld %% vs semaine précédente"
           }
         }
       }
@@ -138,8 +182,41 @@
         }
       }
     },
+    "%@%lld%% vs previous week" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$lld%% vs previous week"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@%lld %% frente a la semana anterior"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@%lld %% vs semaine précédente"
+          }
+        }
+      }
+    },
     "%lld" : {
 
+    },
+    "%lld / %lld XP" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld / %2$lld XP"
+          }
+        }
+      }
     },
     "%lld %@" : {
       "localizations" : {
@@ -157,16 +234,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$lld %2$@ · %3$lld %4$@"
-          }
-        }
-      }
-    },
-    "%lld / %lld XP" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld / %2$lld XP"
           }
         }
       }
@@ -381,17 +448,41 @@
         }
       }
     },
-    "%lld%%" : {
+    "%lld." : {
 
     },
-    "%lld." : {
+    "%lld%%" : {
 
     },
     "+%lld" : {
 
     },
-    "/100" : {
-
+    "≈ %lld %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "≈ %1$lld %2$@"
+          }
+        }
+      }
+    },
+    "⚠︎ Grant Accessibility…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠︎ Conceder Accesibilidad…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⚠︎ Autoriser l'Accessibilité…"
+          }
+        }
+      }
     },
     "0% = pure, clear glass that refracts your desktop. Higher = a darker, more solid frosted glass — easier to read over a busy wallpaper." : {
 
@@ -526,39 +617,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un point faible avec %lld faute%@ — pas encore de leçon."
-          }
-        }
-      }
-    },
-    "API URL (e.g. https://alterhq.com/api/v1)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "URL de la API (p. ej. https://alterhq.com/api/v1)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "URL de l'API (ex. https://alterhq.com/api/v1)"
-          }
-        }
-      }
-    },
-    "API key" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clave de API"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clé API"
           }
         }
       }
@@ -791,6 +849,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Antonymes"
+          }
+        }
+      }
+    },
+    "API key" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clave de API"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clé API"
+          }
+        }
+      }
+    },
+    "API URL (e.g. https://alterhq.com/api/v1)" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL de la API (p. ej. https://alterhq.com/api/v1)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL de l'API (ex. https://alterhq.com/api/v1)"
           }
         }
       }
@@ -1303,6 +1394,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Effacer le raccourci"
+          }
+        }
+      }
+    },
+    "click one — its curve joins the chart below" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "haz clic en uno — su curva se une al gráfico de abajo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "clique-en une — sa courbe rejoint le graphique dessous"
           }
         }
       }
@@ -1999,6 +2107,22 @@
         }
       }
     },
+    "Delete “%@”?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar «%@»?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer « %@ » ?"
+          }
+        }
+      }
+    },
     "Delete card" : {
       "localizations" : {
         "es" : {
@@ -2060,22 +2184,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer cette carte"
-          }
-        }
-      }
-    },
-    "Delete “%@”?" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Eliminar «%@»?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer « %@ » ?"
           }
         }
       }
@@ -2724,6 +2832,26 @@
     "Glass opacity" : {
 
     },
+    "Gramatix" : {
+
+    },
+    "Gramatix will write short, varied exercises from your weak areas — full sentences to correct, not isolated words." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gramatix escribirá ejercicios breves y variados a partir de tus puntos débiles — frases enteras para corregir, no palabras sueltas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gramatix écrira des exercices courts et variés à partir de tes points faibles — des phrases entières à corriger, pas des mots isolés."
+          }
+        }
+      }
+    },
     "Grammar learning is opt-in, per language, whenever you want it." : {
 
     },
@@ -2756,26 +2884,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les règles de grammaire sont écrites dans la langue que tu apprends (règles françaises en français, anglaises en anglais)."
-          }
-        }
-      }
-    },
-    "Gramatix" : {
-
-    },
-    "Gramatix will write short, varied exercises from your weak areas — full sentences to correct, not isolated words." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gramatix escribirá ejercicios breves y variados a partir de tus puntos débiles — frases enteras para corregir, no palabras sueltas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gramatix écrira des exercices courts et variés à partir de tes points faibles — des phrases entières à corriger, pas des mots isolés."
           }
         }
       }
@@ -2982,6 +3090,9 @@
         }
       }
     },
+    "https://api.example.com/v1" : {
+
+    },
     "I've mastered this — just archive it" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2995,6 +3106,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je la maîtrise — archive-la simplement"
+          }
+        }
+      }
+    },
+    "iCloud Drive backup" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia de seguridad en iCloud Drive"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauvegarde iCloud Drive"
           }
         }
       }
@@ -3833,6 +3961,22 @@
         }
       }
     },
+    "No language — defaults to English." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin idioma — se usa inglés por defecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune langue — anglais par défaut."
+          }
+        }
+      }
+    },
     "No language enabled yet. As you correct text, Gramatix detects the language and asks — from the Profile tab — whether to learn its grammar. Correction and translation always work regardless." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3857,22 +4001,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune langue activée. Au fil des corrections, SyntaX détecte la langue et te propose — depuis l'onglet Profil — d'en apprendre la grammaire. Correction et traduction fonctionnent dans tous les cas."
-          }
-        }
-      }
-    },
-    "No language — defaults to English." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin idioma — se usa inglés por defecto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune langue — anglais par défaut."
           }
         }
       }
@@ -3957,6 +4085,23 @@
     "Not granted yet." : {
 
     },
+    "not supported yet" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aún no compatible"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pas encore pris en charge"
+          }
+        }
+      }
+    },
     "Nothing in %@ yet" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3991,9 +4136,6 @@
         }
       }
     },
-    "OK" : {
-
-    },
     "Off keeps Gramatix in the menu bar only. The menu-bar icon is always shown." : {
       "localizations" : {
         "es" : {
@@ -4009,6 +4151,9 @@
           }
         }
       }
+    },
+    "OK" : {
+
     },
     "Older results beyond this number are removed automatically." : {
       "localizations" : {
@@ -4039,6 +4184,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un clic envoie cette carte, la règle et les logs récents au développeur — rien d'autre à faire."
+          }
+        }
+      }
+    },
+    "Open a conversation in %@ — translate their messages and your replies live" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre una conversación en %@ — traduce sus mensajes y tus respuestas en directo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir une conversation en %@ — traduis leurs messages et tes réponses en direct"
           }
         }
       }
@@ -4083,22 +4244,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir Réglages Système"
-          }
-        }
-      }
-    },
-    "Open a conversation in %@ — translate their messages and your replies live" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abre una conversación en %@ — traduce sus mensajes y tus respuestas en directo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir une conversation en %@ — traduis leurs messages et tes réponses en direct"
           }
         }
       }
@@ -5544,6 +5689,34 @@
         }
       }
     },
+    "The “Active” card is the one shown when you trigger Gramatix. Click the circle to make a card active; click a card to edit it on the right." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tarjeta «Activa» es la que se muestra al activar Gramatix. Haz clic en el círculo para activar una tarjeta; haz clic en una tarjeta para editarla a la derecha."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La carte « Active » est celle affichée quand tu déclenches Gramatix. Clique le cercle pour activer une carte ; clique une carte pour la modifier à droite."
+          }
+        }
+      }
+    },
+    "The “Active” card is the one shown when you trigger SyntaX. Click the circle to make a card active; click a card to edit it on the right." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La carte « Active » est celle affichée quand tu déclenches SyntaX. Clique le cercle pour rendre une carte active ; clique une carte pour la modifier à droite."
+          }
+        }
+      }
+    },
     "The keyboard trigger is optional and works alongside the mouse — and it never loses your selection." : {
       "localizations" : {
         "es" : {
@@ -5634,34 +5807,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le résultat apparaît sur la carte comme une section normale."
-          }
-        }
-      }
-    },
-    "The “Active” card is the one shown when you trigger Gramatix. Click the circle to make a card active; click a card to edit it on the right." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tarjeta «Activa» es la que se muestra al activar Gramatix. Haz clic en el círculo para activar una tarjeta; haz clic en una tarjeta para editarla a la derecha."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La carte « Active » est celle affichée quand tu déclenches Gramatix. Clique le cercle pour activer une carte ; clique une carte pour la modifier à droite."
-          }
-        }
-      }
-    },
-    "The “Active” card is the one shown when you trigger SyntaX. Click the circle to make a card active; click a card to edit it on the right." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La carte « Active » est celle affichée quand tu déclenches SyntaX. Clique le cercle pour rendre une carte active ; clique une carte pour la modifier à droite."
           }
         }
       }
@@ -5939,6 +6084,22 @@
         }
       }
     },
+    "trigger +" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "activador +"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "déclencheur +"
+          }
+        }
+      }
+    },
     "Turn on grammar rules & practice for %@? Correction and translation keep working either way." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6028,6 +6189,9 @@
       }
     },
     "Up to %lld connections can be active at once. Disconnect one first." : {
+
+    },
+    "Updates" : {
 
     },
     "Welcome to Gramatix" : {
@@ -6235,167 +6399,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ton nom"
-          }
-        }
-      }
-    },
-    "click one — its curve joins the chart below" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "haz clic en uno — su curva se une al gráfico de abajo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "clique-en une — sa courbe rejoint le graphique dessous"
-          }
-        }
-      }
-    },
-    "https://api.example.com/v1" : {
-
-    },
-    "iCloud Drive backup" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copia de seguridad en iCloud Drive"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sauvegarde iCloud Drive"
-          }
-        }
-      }
-    },
-    "not supported yet" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "aún no compatible"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "pas encore pris en charge"
-          }
-        }
-      }
-    },
-    "trigger +" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "activador +"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "déclencheur +"
-          }
-        }
-      }
-    },
-    "· %@" : {
-
-    },
-    "· %@ %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "· %1$@ %2$lld"
-          }
-        }
-      }
-    },
-    "· %@ word" : {
-
-    },
-    "· %lld%%" : {
-
-    },
-    "— if it's not better," : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "— si no mejora,"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "— si ce n'est pas mieux,"
-          }
-        }
-      }
-    },
-    "“%@”. Your reason tells Gramatix whether to regenerate a better rule, put it aside, or clean it out together with its cards." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«%@». Tu motivo le indica a Gramatix si regenerar una regla mejor, apartarla o eliminarla junto con sus tarjetas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« %@ ». Ta raison indique à Gramatix s'il faut régénérer une meilleure règle, la mettre de côté, ou la supprimer avec ses cartes."
-          }
-        }
-      }
-    },
-    "“%@”. Your reason tells SyntaX whether to regenerate a better rule, put it aside, or clean it out together with its cards." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« %@ ». Ta raison indique à SyntaX s'il faut régénérer une meilleure règle, la mettre de côté, ou la supprimer avec ses cartes."
-          }
-        }
-      }
-    },
-    "≈ %lld %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "≈ %1$lld %2$@"
-          }
-        }
-      }
-    },
-    "⚠︎ Grant Accessibility…" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⚠︎ Conceder Accesibilidad…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⚠︎ Autoriser l'Accessibilité…"
           }
         }
       }
