@@ -456,4 +456,17 @@ enum BoardPhrase {
         fr: "Privé : toi et le développeur seuls pouvez lire ça.")
     static let statusChanged = BoardText(en: "State changed to {s}", fr: "État passé à {s}")
     static let unread = BoardText(en: "New answer", fr: "Nouvelle réponse")
+
+    // MARK: Mes applications
+
+    static let appsTitle = BoardText(en: "My apps", fr: "Mes applications")
+    static let appsBlurb = BoardText(
+        en: "The other things built by the same person. Each one opens its store or its repository.",
+        fr: "Les autres choses faites par la même personne. Chacune ouvre sa boutique ou son dépôt.")
+    static let appsSelf = BoardText(
+        en: "Select text in any app, hold the right click, and a card opens with the correction, the rule, a rephrasing and the translations.",
+        fr: "Sélectionne du texte dans n'importe quelle application, maintiens le clic droit, et une carte s'ouvre avec la correction, la règle, une reformulation et les traductions.")
+    static let appsAvailable = BoardText(en: "Available now", fr: "Disponibles")
+    static let appsComingSoon = BoardText(en: "Coming soon", fr: "Bientôt")
+    static let appsSoonBadge = BoardText(en: "Coming soon", fr: "Bientôt")
 }

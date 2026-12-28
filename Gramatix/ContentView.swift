@@ -27,6 +27,7 @@ struct LiquidGlassBackdrop: NSViewRepresentable {
 
 enum SidebarItem: String, CaseIterable, Identifiable {
     case profile, memory, general, workspace, history, feedback, report, integrations, advanced
+    case apps
     case control   // [CONTROL BETA]
     var id: String { rawValue }
 
@@ -40,6 +41,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .history:      return "History"
         case .feedback:     return "Feature"
         case .report:       return "Report"
+        case .apps:         return "My apps"
         case .advanced:     return "Advanced"
         case .control:      return "Control"   // [CONTROL BETA]
         }
@@ -54,6 +56,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .history:      return "clock.arrow.circlepath"
         case .feedback:     return "lightbulb.fill"
         case .report:       return "exclamationmark.bubble.fill"
+        case .apps:         return "square.grid.2x2.fill"
         case .advanced:     return "ladybug.fill"
         case .control:      return "circle.hexagongrid.fill"   // [CONTROL BETA]
         }
@@ -70,6 +73,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .history:      return .purple
         case .feedback:     return .yellow
         case .report:       return .red
+        case .apps:         return .green
         case .integrations: return .teal
         case .advanced:     return .pink
         case .control:      return .cyan   // [CONTROL BETA]
@@ -220,7 +224,7 @@ struct MainWindowView: View {
     ///   API · Feature Requests · Général · Advanced
     private let menuItems: [SidebarItem] = [
         .profile, .workspace, .control /* [CONTROL BETA] */, .memory, .history,
-        .integrations, .feedback, .report, .general, .advanced
+        .integrations, .feedback, .report, .general, .advanced, .apps
     ]
 
     var body: some View {
@@ -365,6 +369,7 @@ struct MainWindowView: View {
         case .history:      HistoryView()
         case .feedback:     FeatureBoardView()
         case .report:       ReportView()
+        case .apps:         AppsView()
         case .advanced:     AdvancedSettingsView()
         case .control:      ControlSettingsView()   // [CONTROL BETA]
         }
