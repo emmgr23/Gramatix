@@ -35,7 +35,18 @@ struct ReportView: View {
     @ObservedObject private var store = ReportStore.shared
 
     @State private var text = ""
-    @State private var attachLog = true
+    /// LE JOURNAL NE QUITTE PLUS LA MACHINE DE QUELQU'UN D'AUTRE (28/12).
+    ///
+    /// Il portait le texte corrigé dans la journée. La case était cochable et
+    /// l'écran disait ce qu'elle envoyait, mais emm a tranché plus net : seul
+    /// son propre compte peut joindre un journal. Pour tous les autres, la
+    /// case n'existe pas et rien de leur activité ne part.
+    ///
+    /// CE QUE ÇA COÛTE, ET C'EST ASSUMÉ : un signalement sans journal dit ce
+    /// que la personne a vu, pas ce que l'application a fait. Il faudra plus
+    /// d'allers-retours pour réparer. C'est le prix d'une règle simple à
+    /// expliquer, et une règle simple se tient dans le temps.
+    @State private var attachLog = false
     @State private var justSent = false
     @State private var opened: ProblemReport?
     @State private var showingInbox = false
@@ -82,19 +93,26 @@ struct ReportView: View {
             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .stroke(BoardStyle.hairline, lineWidth: 1))
 
-            // DIRE CE QUI QUITTE LA MACHINE, AVANT QUE ÇA PARTE. Le journal est
-            // ce qui rend un bug réparable, et il contient le texte corrigé
-            // dans la journée. Personne ne doit l'apprendre après coup.
-            Toggle(isOn: $attachLog) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(bt(BoardPhrase.attachLog)).font(.system(size: 12.5))
-                    Text(bt(BoardPhrase.attachLogWhy))
-                        .font(.system(size: 11.5))
-                        .foregroundStyle(BoardStyle.dim)
-                        .fixedSize(horizontal: false, vertical: true)
+            // DIRE CE QUI QUITTE LA MACHINE, AVANT QUE ÇA PARTE. La case
+            // n'apparaît que pour le compte d'admin ; pour tout le monde
+            // d'autre, aucun journal ne part et la page le dit.
+            if store.isAdmin {
+                Toggle(isOn: $attachLog) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(bt(BoardPhrase.attachLog)).font(.system(size: 12.5))
+                        Text(bt(BoardPhrase.attachLogWhy))
+                            .font(.system(size: 11.5))
+                            .foregroundStyle(BoardStyle.dim)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
+                .toggleStyle(.checkbox)
+            } else {
+                Label(bt(BoardPhrase.noLogSent), systemImage: "hand.raised")
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(BoardStyle.dim)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .toggleStyle(.checkbox)
 
             HStack(spacing: 10) {
                 Label(bt(BoardPhrase.reportPrivate), systemImage: "lock")
@@ -514,11 +532,13 @@ struct ReportThreadSheet: View {
             }
             // Joindre le journal du MOMENT : un problème qui revient se
             // diagnostique sur le journal du jour où il est revenu, pas sur
-            // celui du premier envoi.
-            Toggle(bt(BoardPhrase.attachLog), isOn: $attachLog)
-                .toggleStyle(.checkbox)
-                .font(.system(size: 11.5))
-                .foregroundStyle(BoardStyle.dim)
+            // celui du premier envoi. Réservé à l'admin, comme à l'envoi.
+            if store.isAdmin {
+                Toggle(bt(BoardPhrase.attachLog), isOn: $attachLog)
+                    .toggleStyle(.checkbox)
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(BoardStyle.dim)
+            }
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 14)

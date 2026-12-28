@@ -2568,6 +2568,12 @@
     "False friends" : {
 
     },
+    "Feature requests" : {
+
+    },
+    "Feature requests and reports" : {
+
+    },
     "Fetch available models" : {
       "localizations" : {
         "es" : {
@@ -5518,9 +5524,6 @@
         }
       }
     },
-    "Something not working? Tell me in the Report tab, with the day's log if you want. Only you and I can read it, and I answer right there." : {
-
-    },
     "Something wrong with this card or rule?" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5607,6 +5610,9 @@
           }
         }
       }
+    },
+    "Suggest a feature and vote on what others asked for, or tell me about a problem in a private thread. Both live in iCloud, with no account to create." : {
+
     },
     "Suggested model" : {
       "extractionState" : "stale",

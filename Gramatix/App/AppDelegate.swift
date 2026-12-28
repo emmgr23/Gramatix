@@ -21,6 +21,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var statusItem: NSStatusItem?
     private var mainWindowController: NSWindowController?
     private var appearanceCancellables = Set<AnyCancellable>()
+    /// La lueur de l'icône quand une version attend. Nil le reste du temps :
+    /// une tâche annulée ne dessine plus rien.
+    private var glow: Task<Void, Never>?
     private var systemAppearanceToken: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -251,6 +254,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
         statusItem = item
+
+        // L'ICÔNE SUIT L'ÉTAT DE LA MISE À JOUR, SANS QUE PERSONNE L'EN
+        // AVERTISSE. La recherche quotidienne tourne en arrière-plan et peut
+        // trouver une version à n'importe quelle heure ; l'abonnement est ce
+        // qui évite d'aller la redemander.
+        AppUpdate.shared.$state
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.applyUpdateGlow() }
+            .store(in: &appearanceCancellables)
+        applyUpdateGlow()
+    }
+
+    /// Allume ou éteint la lueur de l'icône.
+    private func applyUpdateGlow() {
+        glow?.cancel()
+        glow = nil
+        guard let button = statusItem?.button else { return }
+        guard AppUpdate.shared.isAvailable else {
+            // Retour au crayon ordinaire, en gabarit : la barre le repeint
+            // alors elle-même, clair ou sombre, comme toutes ses voisines.
+            let image = NSImage(systemSymbolName: "pencil.line", accessibilityDescription: "Gramatix")
+            image?.isTemplate = true
+            button.image = image
+            return
+        }
+        let dark = NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+        // La tâche tient déjà le bouton le temps de la boucle, et elle est
+        // annulée dès que l'état change : un `weak` de plus n'y protégerait
+        // de rien et brouillerait la lecture.
+        glow = Task { @MainActor in
+            await UpdateGlow.run(dark: dark) { image in button.image = image }
+        }
     }
 
     @objc private func statusItemClicked(_ sender: Any?) {
@@ -308,6 +344,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             menu.addItem(history)
         }
 
+        // LA MISE À JOUR EST DANS CE MENU, ET PAS SEULEMENT DANS LES
+        // RÉGLAGES (28/12). C'est l'icône de la barre qui pulse quand une
+        // version attend : le geste naturel est d'y cliquer, et il doit mener
+        // quelque part.
+        let ready = AppUpdate.shared.isAvailable
+        let title: String
+        if case .ready(let release) = AppUpdate.shared.state {
+            title = UIText.t("Update to Gramatix", in: lang) + " \(release.version)…"
+        } else {
+            title = UIText.t("Check for updates…", in: lang)
+        }
+        let update = NSMenuItem(title: title, action: #selector(updateFromMenu), keyEquivalent: "")
+        update.target = self
+        if ready {
+            // La pastille du menu, pour que l'oeil tombe dessus sans lire.
+            update.image = NSImage(systemSymbolName: "arrow.down.circle.fill", accessibilityDescription: nil)
+        }
+        menu.addItem(update)
+
+        menu.addItem(.separator())
+
         let quit = NSMenuItem(title: UIText.t("Quit Gramatix", in: lang),
                               action: #selector(quitApp), keyEquivalent: "q")
         quit.target = self
@@ -330,6 +387,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     @objc private func openFromMenu() { openMainWindow() }
+
+    /// Ouvre les réglages sur la carte de mise à jour, et lance la recherche
+    /// quand il n'y a encore rien à proposer : un menu qui dit « chercher »
+    /// doit chercher, pas seulement montrer un écran.
+    @objc private func updateFromMenu() {
+        if !AppUpdate.shared.isAvailable { AppUpdate.shared.checkNow() }
+        openMainWindow(tab: .general)
+    }
     @objc private func openHistory() { openMainWindow(tab: .history) }
     @objc private func quitApp() { NSApp.terminate(nil) }
     @objc private func openAccessibility() { services.permissions.openSystemSettings() }

@@ -206,9 +206,6 @@ private struct AppCard: View {
         } label: {
             VStack(alignment: .leading, spacing: 0) {
                 thumbnail
-                    // 16 sur 9, le format des captures du catalogue.
-                    .frame(height: 118)
-                    .clipped()
                 VStack(alignment: .leading, spacing: 9) {
                     HStack(spacing: 10) {
                         Image("app-\(app.id)-icone")
@@ -255,26 +252,41 @@ private struct AppCard: View {
         .accessibilityLabel(Text(verbatim: "\(app.name), \(bt(app.blurb)) \(app.store)"))
     }
 
-    /// LA CAPTURE REMPLIT ET SE FAIT ROGNER, ELLE NE S'ÉTIRE PAS. Les captures
-    /// du catalogue sont en 16 sur 9, mais celles d'Eko et de Vigyl viennent de
-    /// leurs dépôts et ont leur propre format. Avec `scaledToFit` elles
-    /// laisseraient des bandes, avec un redimensionnement libre elles
-    /// déformeraient l'interface qu'elles montrent. On remplit, on rogne.
-    @ViewBuilder private var thumbnail: some View {
-        if app.hasShot {
-            Image("app-\(app.id)-vue")
-                .resizable().interpolation(.high)
-                .scaledToFill()
-        } else {
-            LinearGradient(colors: [Color(red: 0.13, green: 0.22, blue: 0.42),
-                                    Color(red: 0.05, green: 0.08, blue: 0.16)],
-                           startPoint: .top, endPoint: .bottom)
-                .overlay {
-                    Image("app-\(app.id)-icone")
+    /// LA VIGNETTE EST UNE BOÎTE QUI SE REMPLIT, PAS UNE IMAGE QU'ON CADRE.
+    ///
+    /// LE DÉBORDEMENT DU 28/12 VENAIT DE L'ORDRE DES MODIFICATEURS. La capture
+    /// portait `.scaledToFill()` puis `.frame(height: 118).clipped()`. Un
+    /// cadre qui ne fixe QUE la hauteur laisse la largeur libre : une capture
+    /// en 3 sur 1, comme celle d'Eko, s'étalait donc bien au delà de sa carte,
+    /// par dessus la carte voisine, et `clipped()` rognait sur un cadre déjà
+    /// trop large. Les cartes de la seconde rangée se chevauchaient.
+    ///
+    /// Ici c'est un `Color.clear` qui définit la boîte, en hauteur ET en
+    /// largeur, l'image n'est qu'une décoration posée dessus, et le rognage se
+    /// fait sur cette boîte. Une capture de n'importe quel format est alors
+    /// remplie et recadrée, jamais étirée, et ne sort jamais de sa carte.
+    private var thumbnail: some View {
+        Color.clear
+            .frame(maxWidth: .infinity)
+            // 16 sur 9, le format des captures du catalogue.
+            .frame(height: 118)
+            .overlay {
+                if app.hasShot {
+                    Image("app-\(app.id)-vue")
                         .resizable().interpolation(.high)
-                        .scaledToFit()
-                        .padding(24)
+                        .scaledToFill()
+                } else {
+                    LinearGradient(colors: [Color(red: 0.13, green: 0.22, blue: 0.42),
+                                            Color(red: 0.05, green: 0.08, blue: 0.16)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .overlay {
+                            Image("app-\(app.id)-icone")
+                                .resizable().interpolation(.high)
+                                .scaledToFit()
+                                .padding(24)
+                        }
                 }
-        }
+            }
+            .clipped()
     }
 }

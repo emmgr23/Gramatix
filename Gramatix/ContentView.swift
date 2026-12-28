@@ -222,9 +222,34 @@ struct MainWindowView: View {
     ///
     ///   Profil · Cartes · Mémoire · Historique
     ///   API · Feature Requests · Général · Advanced
-    private let menuItems: [SidebarItem] = [
+    /// LE JOURNAL N'EST PAS POUR TOUT LE MONDE (28/12, demande d'emm :
+    /// « j'aimerais qu'il n'y ait que moi qui puisse voir le log »).
+    ///
+    /// L'onglet Avancé montre le journal brut : le texte corrigé dans la
+    /// journée, les modèles employés, les adresses des connexions. C'est
+    /// l'outil de celui qui répare, pas une rubrique de réglages. Il
+    /// n'apparaît donc que pour le compte d'admin, et dans une build lancée
+    /// depuis Xcode.
+    ///
+    /// LA LISTE EST CALCULÉE, PAS CONSTANTE, et c'est ce qui la fait
+    /// apparaître toute seule : `isAdmin` est faux tant que CloudKit n'a pas
+    /// rendu l'identifiant du compte, et le conteneur de services republie à
+    /// ce moment-là. L'onglet se montre donc une seconde après l'ouverture,
+    /// sans rien relancer.
+    private var menuItems: [SidebarItem] {
+        var items = Self.commonItems
+        if services.featureBoard.isAdmin { items.append(.advanced) }
+        return items
+    }
+
+    private static let commonItems: [SidebarItem] = [
         .profile, .workspace, .control /* [CONTROL BETA] */, .memory, .history,
-        .integrations, .feedback, .report, .general, .advanced, .apps
+        // FEATURE ET SIGNALER NE SONT PLUS DANS LA PILULE (28/12, demande
+        // d'emm : « ça ne prend pas de la place en haut dans la barre des
+        // sections »). Ils s'ouvrent depuis Général, en feuille, comme dans
+        // NabuKey. Leurs cas existent toujours pour que le menu de la barre
+        // des menus puisse encore les viser.
+        .integrations, .general, .apps
     ]
 
     var body: some View {
@@ -475,6 +500,10 @@ private struct WindowTitleDragSurface: NSViewRepresentable {
 struct GeneralSettingsView: View {
     @EnvironmentObject var services: ServiceContainer
 
+    /// Les deux écrans communautaires, en feuille depuis cette page.
+    @State private var showingFeature = false
+    @State private var showingReport = false
+
     // La page n'a plus qu'un onglet, Général : les onglets « Learning » et
     // « Data » ne montraient que le cerveau et ses sauvegardes.
 
@@ -698,22 +727,27 @@ struct GeneralSettingsView: View {
                 UpdateCard()
             }
 
-            // LE SIGNALEMENT A SON ONGLET, ET N'EST PLUS UN BOUT DE RÉGLAGE.
-            //
-            // Il vivait ici, en bas de la page Général, derrière un bouton
-            // « Signaler un problème » qui envoyait un texte et des journaux à
-            // un webhook Discord, sans retour possible. Depuis le 05/12 c'est
-            // un onglet à lui, avec une discussion privée : cette section ne
-            // garde qu'un panneau indicateur.
-            Section("Report a problem") {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Something not working? Tell me in the Report tab, with the day's log if you want. Only you and I can read it, and I answer right there.")
+            // DEUX ÉCRANS, PAS DEUX ONGLETS (28/12). Ils ont vécu une journée
+            // dans la pilule du haut, qui porte déjà huit icônes : deux de
+            // plus et le menu devenait une liste. Ils sont rares à l'usage,
+            // on les ouvre quand on a quelque chose à dire, donc ils sont ici,
+            // en feuille, comme dans NabuKey.
+            Section("Feature requests and reports") {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Suggest a feature and vote on what others asked for, or tell me about a problem in a private thread. Both live in iCloud, with no account to create.")
                         .font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Button {
-                        services.pendingSidebar = .report
-                    } label: {
-                        Label("Report a problem", systemImage: "exclamationmark.bubble.fill")
+                    HStack(spacing: 10) {
+                        Button {
+                            showingFeature = true
+                        } label: {
+                            Label("Feature requests", systemImage: "lightbulb.fill")
+                        }
+                        Button {
+                            showingReport = true
+                        } label: {
+                            Label("Report a problem", systemImage: "exclamationmark.bubble.fill")
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -722,6 +756,16 @@ struct GeneralSettingsView: View {
             }   // end Form
         }       // end VStack
         .formStyle(.grouped)
+        .sheet(isPresented: $showingFeature) {
+            BoardSheet(title: bt(BoardPhrase.featureTitle), width: 720, height: 680) {
+                FeatureBoardView().environmentObject(services)
+            }
+        }
+        .sheet(isPresented: $showingReport) {
+            BoardSheet(title: bt(BoardPhrase.reportTitle), width: 700, height: 660) {
+                ReportView().environmentObject(services)
+            }
+        }
         .onAppear {
             services.permissions.refresh()
         }

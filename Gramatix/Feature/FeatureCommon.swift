@@ -503,6 +503,9 @@ enum BoardPhrase {
         fr: "Privé : toi et le développeur seuls pouvez lire ça.")
     static let statusChanged = BoardText(en: "State changed to {s}", fr: "État passé à {s}")
     static let unread = BoardText(en: "New answer", fr: "Nouvelle réponse")
+    static let noLogSent = BoardText(
+        en: "Your activity log stays on your Mac: a report never carries it.",
+        fr: "Ton journal d'activité reste sur ton Mac : un signalement ne l'emporte jamais.")
     static let noEntitlement = BoardText(
         en: "This build has no CloudKit entitlement, so the shared board is off. A fork needs its own container: see CloudKit/FEATURE_CLOUDKIT.md.",
         fr: "Cette compilation n'a pas le droit CloudKit, donc le tableau partagé est éteint. Un fork a besoin de son propre conteneur : voir CloudKit/FEATURE_CLOUDKIT.md.")

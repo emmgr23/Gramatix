@@ -63,6 +63,8 @@ enum UIText {
             // « Feature » : c'est le mot qu'Emm a choisi sur KVM et sur
             // NabuKey, et c'est celui que les gens voient sur les trois.
             "Feature": "Feature", "Report": "Signaler",
+            "Check for updates…": "Chercher une mise à jour…",
+            "Update to Gramatix": "Mettre à jour vers Gramatix",
             // Feature Requests
             "Feature Requests": "Suggestions", "New idea": "Nouvelle idée",
             "Suggest a feature": "Proposer une fonctionnalité",
