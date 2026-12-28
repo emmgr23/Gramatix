@@ -32,3 +32,4 @@ eddsa_priv.*
 dist/
 *.dmg
 *.zip
+Publication/
