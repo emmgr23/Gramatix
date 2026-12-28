@@ -269,7 +269,12 @@ enum BoardFilter {
 /// est _xxxx », et la coller ci dessous. Procédure complète, étape 4 de
 /// `CloudKit/FEATURE_CLOUDKIT.md`.
 enum BoardAdmin {
-    static let accounts: Set<String> = []
+    /// Le compte d'emm dans `iCloud.com.emm.Gramatix`, relevé le 28/12 à 21:51
+    /// dans le journal au premier lancement signé (« ce compte iCloud est … »).
+    /// Il n'a rien à voir avec ses identifiants dans les conteneurs de KVM ou
+    /// de NabuKey : CloudKit nomme un même compte iCloud différemment dans
+    /// chaque conteneur.
+    static let accounts: Set<String> = ["_6e33b7f076d75ea10afe7d943f6640bf"]
 
     static func isAdmin(_ me: String?) -> Bool {
         #if DEBUG
