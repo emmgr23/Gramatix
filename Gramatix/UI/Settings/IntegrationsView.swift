@@ -461,6 +461,17 @@ struct ConnectionUsageView: View {
                 }
             }
 
+            // RIEN À TRACER, RIEN À DESSINER (29/12). Tant qu'aucun jour ne
+            // porte de jeton, ce graphique n'était qu'un axe et trois cents
+            // points de vide sous un grand zéro. C'est l'écran que voit celui
+            // qui vient de brancher sa clé, donc celui qui décide de ce qu'il
+            // pense de l'application.
+            if days.allSatisfy({ $0.tokens == 0 }) {
+                NotEnoughYet(
+                    symbol: "chart.bar.xaxis",
+                    title: L("No usage recorded yet"),
+                    detail: L("Correct a sentence with this connection and its usage appears here, day by day."))
+            } else {
             Chart(days) { day in
                 BarMark(x: .value("Day", day.date, unit: .day),
                         y: .value("Tokens", day.tokens))
@@ -491,14 +502,19 @@ struct ConnectionUsageView: View {
                         }
                 }
             }
+            }
 
-            HStack(alignment: .firstTextBaseline) {
-                Text(selectedDay == nil
-                     ? L("Tap a bar for that day · exact when the provider reports usage, estimated otherwise.")
-                     : L("Tap empty space to go back to the month total."))
-                    .font(.caption2).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer()
+            // La consigne de lecture n'a de sens que s'il y a des barres à
+            // toucher : sans elles, elle demandait un geste impossible.
+            if !days.allSatisfy({ $0.tokens == 0 }) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(selectedDay == nil
+                         ? L("Tap a bar for that day · exact when the provider reports usage, estimated otherwise.")
+                         : L("Tap empty space to go back to the month total."))
+                        .font(.caption2).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                }
             }
         }
         .padding(14)

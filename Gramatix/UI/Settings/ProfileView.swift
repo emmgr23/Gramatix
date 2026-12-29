@@ -197,6 +197,18 @@ struct ProfileView: View {
                 legend(.pink, UIText.t("Mistakes per card", in: app))
             }
 
+            // DEUX JOURS NE FONT PAS UNE COURBE. En dessous de trois jours
+            // d'activité, le tracé n'est qu'un point ou un segment perdu dans
+            // un cadre vide : on rend la place et on dit où on en est.
+            let activeDays = series.filter { $0.cards > 0 }.count
+            if activeDays < 3 {
+                NotEnoughYet(
+                    symbol: "chart.line.uptrend.xyaxis",
+                    title: UIText.t("Your curve starts here", in: app),
+                    detail: activeDays == 0
+                        ? UIText.t("Correct something today and this chart begins.", in: app)
+                        : UIText.t("\(activeDays) active day(s) out of 30. The curve appears from the third.", in: app))
+            } else {
             Canvas { ctx, size in
                 let n = series.count
                 guard n > 1 else { return }
@@ -252,6 +264,7 @@ struct ProfileView: View {
                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(.quaternary, lineWidth: 0.5))
+            }
         }
     }
 
