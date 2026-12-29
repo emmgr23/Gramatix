@@ -594,6 +594,9 @@ final class Preferences: ObservableObject {
     /// Default model id suggested for a given cloud backend.
     func defaultModel(for backend: LLMBackend) -> String {
         switch backend {
+        // Pas de nom de modèle : c'est celui qu'Apple a installé, et il n'y a
+        // rien à choisir ni à écrire.
+        case .apple:   return ""
         case .local:   return "mlx-community/Qwen3-4B-4bit"
         case .claude:  return "claude-opus-4-8"
         case .openAI:  return "gpt-4o"

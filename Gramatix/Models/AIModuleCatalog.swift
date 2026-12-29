@@ -39,6 +39,9 @@ struct AIModule: Identifiable, Hashable {
 enum AIModuleCatalog {
 
     static let all: [AIModule] = [
+        // ---- Sur cette machine, sans rien demander ----
+        appleModule,
+
         // ---- Free cloud tiers (no payment required) ----
         AIModule(
             id: "gemini",
@@ -100,9 +103,23 @@ enum AIModuleCatalog {
         ),
     ]
 
+    /// EN TÊTE DU CATALOGUE, ET C'EST VOULU. C'est la seule entrée qui ne
+    /// demande ni compte, ni carte, ni clé, et elle doit donc être la première
+    /// chose que voit quelqu'un qui vient d'installer l'application. Tout le
+    /// reste de la liste suppose qu'on aille se créer un compte ailleurs.
+    static let appleModule = AIModule(
+        id: "apple",
+        name: "Apple Intelligence",
+        iconSystem: "apple.logo",
+        kind: .cloud(.apple),
+        summary: "Free, on this Mac, no key and no account. Corrects, translates and rephrases without anything leaving your machine. Grammar rules and explanations need a connected AI."
+    )
+
     /// Suggested cloud model identifiers per backend (editable by the user).
     static func suggestedModels(for backend: LLMBackend) -> [String] {
         switch backend {
+        // Rien à choisir : le modèle est celui qu'Apple a installé sur ce Mac.
+        case .apple:   return []
         case .local:   return []
         case .claude:  return ["claude-opus-4-8", "claude-sonnet-4-6", "claude-haiku-4-5-20251001"]
         case .openAI:  return ["gpt-4o", "gpt-4o-mini", "o3-mini"]

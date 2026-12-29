@@ -96,9 +96,50 @@ enum LLMTask: String, CaseIterable, Identifiable, Codable {
     }
 }
 
+/// CE QUE CHAQUE MOTEUR SAIT VRAIMENT FAIRE (29/12).
+///
+/// Jusqu'ici la question ne se posait pas : tous les moteurs étaient de gros
+/// modèles distants, et les seize actions marchaient partout. Le modèle
+/// embarqué d'Apple change ça. Avec trois milliards de paramètres il corrige et
+/// reformule très bien, parce que ce sont des tâches de FORME sur un texte
+/// qu'on lui donne, et il invente sur l'étymologie ou les faux amis, parce que
+/// ce sont des tâches de CONNAISSANCE.
+///
+/// UN PETIT MODÈLE NE DIT JAMAIS « JE NE SAIS PAS ». C'est ce qui rend la
+/// dégradation silencieuse dangereuse : la personne reçoit une étymologie
+/// fausse avec le même aplomb qu'une vraie, et rien à l'écran ne l'avertit.
+/// Mieux vaut proposer six actions qui tiennent que seize dont quatre mentent.
+///
+/// `nil` veut dire « tout », et c'est le cas de tous les moteurs distants.
+extension LLMBackend {
+    var supportedTasks: Set<LLMTask>? {
+        switch self {
+        case .apple:
+            return [.correct, .translate, .rephrase, .tone, .synonyms, .antonyms,
+                    // La définition passe, de justesse : elle porte sur un mot
+                    // qu'on lui donne, pas sur une connaissance à retrouver.
+                    .define, .explain, .styleCheck, .custom]
+        default:
+            return nil
+        }
+    }
+
+    func supports(_ task: LLMTask) -> Bool {
+        supportedTasks?.contains(task) ?? true
+    }
+
+    /// Les actions qu'il ne sait PAS faire, pour pouvoir le dire.
+    var unsupportedTasks: [LLMTask] {
+        guard let supported = supportedTasks else { return [] }
+        return LLMTask.allCases.filter { !supported.contains($0) }
+    }
+}
+
 /// Identifies which backend family a provider belongs to.
 enum LLMBackend: String, CaseIterable, Identifiable, Codable {
     case local
+    /// Le modèle embarqué d'Apple, sur ce Mac, sans clé et sans réseau.
+    case apple
     case claude
     case openAI
     case gemini
@@ -113,6 +154,7 @@ enum LLMBackend: String, CaseIterable, Identifiable, Codable {
     var displayName: String {
         switch self {
         case .local:    return "Local model (MLX)"
+        case .apple:    return "Apple Intelligence"
         case .claude:   return "Claude"
         case .openAI:   return "ChatGPT (OpenAI)"
         case .gemini:   return "Gemini"
@@ -127,6 +169,7 @@ enum LLMBackend: String, CaseIterable, Identifiable, Codable {
     /// Whether the provider offers a usable free tier (no payment required).
     var hasFreeTier: Bool {
         switch self {
+        case .apple: return true
         case .gemini, .groq, .cerebras, .mistral: return true
         default: return false
         }
@@ -142,7 +185,9 @@ enum LLMBackend: String, CaseIterable, Identifiable, Codable {
         case .groq:     return URL(string: "https://api.groq.com/openai/v1")
         case .cerebras: return URL(string: "https://api.cerebras.ai/v1")
         case .mistral:  return URL(string: "https://api.mistral.ai/v1")
-        case .claude, .custom, .local: return nil
+        // Apple n'a pas d'API web : le modèle est sur la machine, et il n'y a
+        // aucune liste de modèles à aller chercher.
+        case .claude, .custom, .local, .apple: return nil
         }
     }
 

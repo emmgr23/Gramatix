@@ -27,7 +27,21 @@ struct IntegrationsView: View {
     @State private var pendingConnect: APIProfile?      // awaiting the same-provider warning
 
     private var profiles: [APIProfile] { services.preferences.profiles }
-    private var templates: [AIModule] { AIModuleCatalog.all }
+    private var templates: [AIModule] {
+        // Déjà branchée, elle n'a plus rien à faire dans « ajouter une
+        // connexion » : il ne peut y en avoir qu'une, elle n'a pas de clé.
+        let hasApple = services.preferences.profiles.contains { $0.backend == .apple }
+        return AIModuleCatalog.all.filter { !(hasApple && $0.backend == .apple) }
+    }
+
+    /// Crée la connexion Apple et l'active, en un geste. Sans clé, sans modèle
+    /// à choisir, sans rien à écrire.
+    private func addApple() {
+        guard AppleProvider.availability == .ready else { return }
+        let profile = APIProfile(name: "Apple Intelligence", backend: .apple, model: "")
+        services.preferences.upsertProfile(profile, apiKey: "")
+        services.preferences.connect(profile)
+    }
 
     // MARK: Multi-connection helpers
 
@@ -243,12 +257,32 @@ struct IntegrationsView: View {
         ForEach(templates) { module in
             VStack(spacing: 0) {
                 Button {
-                    addingModule = (addingModule?.id == module.id) ? nil : module
+                    // APPLE N'A RIEN À REMPLIR. Ouvrir un éditeur de clé pour
+                    // une connexion qui n'en a pas serait absurde : le bouton
+                    // la crée directement, et c'est tout l'intérêt de cette
+                    // entrée. Un seul geste entre l'installation et la première
+                    // phrase corrigée.
+                    if module.backend == .apple {
+                        addApple()
+                    } else {
+                        addingModule = (addingModule?.id == module.id) ? nil : module
+                    }
                 } label: {
                     AddConnectionRow(module: module, isOpen: addingModule?.id == module.id)
                 }
                 .buttonStyle(.plain)
-                if addingModule?.id == module.id {
+                .disabled(module.backend == .apple && AppleProvider.availability != .ready)
+
+                // Pourquoi elle est grisée, quand elle l'est. Une entrée
+                // inactive sans explication est une impasse.
+                if module.backend == .apple, AppleProvider.availability != .ready {
+                    Label(bt(AppleProvider.availability.explanation), systemImage: "exclamationmark.circle")
+                        .rowHint()
+                        .padding(.top, 6)
+                        .padding(.horizontal, 4)
+                }
+
+                if addingModule?.id == module.id, module.backend != .apple {
                     // Same inline editor as Edit, but creating a NEW connection —
                     // opens right under the provider, no separate screen.
                     InlineProfileEditor(newFrom: module) { addingModule = nil }

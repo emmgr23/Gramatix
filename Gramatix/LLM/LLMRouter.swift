@@ -50,6 +50,9 @@ final class LLMRouter {
         let key = KeychainService.loadSecret(account: profile.keychainAccount) ?? ""
         let model = profile.model
         switch profile.backend {
+        case .apple:
+            // Aucune clé à charger : il n'y en a pas, et c'est tout l'intérêt.
+            return AppleProvider()
         case .local:
             return RemovedLocalProvider()
         case .claude:
@@ -70,6 +73,8 @@ final class LLMRouter {
             : preferences.cloudModel
 
         switch backend {
+        case .apple:
+            return AppleProvider()
         case .local:
             // Local (MLX) models were removed from the product — tested, too
             // weak for reliable correction. The enum case survives only so old
