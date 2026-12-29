@@ -2899,7 +2899,12 @@ struct AdvancedSettingsView: View {
         // cerveau, qui n'existe plus.
         // `.filling` : le journal a son propre ScrollView.
         SectionPage(fill: .filling,
-                    subtitle: "What the app does, line by line. Paste it as-is into a bug report.") {
+                    // CETTE PHRASE PARLAIT À DES GENS QUI NE LISENT PLUS CETTE
+                    // PAGE. Elle invitait à coller le journal dans un
+                    // signalement, du temps où tout le monde voyait cet écran.
+                    // Depuis le 29/12 il est réservé au compte d'admin, et
+                    // personne d'autre ne peut joindre un journal.
+                    subtitle: "What the app does, line by line. Only you can see this page, and no one else's log ever leaves their Mac.") {
             logBox
         }
     }
