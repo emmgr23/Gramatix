@@ -79,18 +79,62 @@ verifie_aucune_instance() {
 }
 verifie_aucune_instance
 
+# ARCHIVE PUIS EXPORT, ET PAS UN SIMPLE BUILD (corrigé le 29/12).
+#
+# La première version faisait `build` en signature MANUELLE. Xcode a répondu :
+#
+#     "Gramatix" requires a provisioning profile with the iCloud feature.
+#
+# Il avait raison. Un entitlement de conteneur iCloud ne se signe pas avec un
+# certificat seul : il faut un profil de provisionnement qui porte ce conteneur,
+# et en signature manuelle personne ne le fabrique. En automatique, c'est Xcode
+# qui le crée et le renouvelle, ce qui explique pourquoi la build de
+# développement marchait pendant que celle-ci échouait.
+#
+# Vigyl contourne la difficulté en ramassant la build Release que Xcode a déjà
+# faite. C'est efficace mais ça laisse une étape à la main, et une étape à la
+# main finit par être sautée : c'est précisément l'accident de septembre qui a
+# fait naître ces scripts.
+#
+# Archiver puis exporter est le chemin qu'Apple prévoit pour une distribution
+# Developer ID. `-allowProvisioningUpdates` autorise Xcode à créer le profil
+# manquant, et `signingStyle automatic` le lui fait choisir à l'export. Une
+# seule commande, et le profil se renouvelle tout seul l'an prochain.
 echo
-echo "=== 1. Compilation en Release ==="
+echo "=== 1. Archivage en Release ==="
 DERIVED="$(mktemp -d)"
 trap 'rm -rf "$DERIVED"' EXIT
+ARCHIVE="$DERIVED/Gramatix.xcarchive"
 xcodebuild -project "$RACINE/Gramatix.xcodeproj" -scheme Gramatix -configuration Release \
-  -derivedDataPath "$DERIVED" \
-  CODE_SIGN_IDENTITY="Developer ID Application" CODE_SIGN_STYLE=Manual \
-  DEVELOPMENT_TEAM="$EQUIPE" OTHER_CODE_SIGN_FLAGS="--timestamp --options=runtime" \
-  build | tail -3
+  -derivedDataPath "$DERIVED" -archivePath "$ARCHIVE" \
+  -allowProvisioningUpdates \
+  DEVELOPMENT_TEAM="$EQUIPE" ENABLE_HARDENED_RUNTIME=YES \
+  archive | tail -3
 
-APP="$DERIVED/Build/Products/Release/Gramatix.app"
-[ -d "$APP" ] || { echo "ARRÊT : Gramatix.app n'a pas été produite."; exit 1; }
+[ -d "$ARCHIVE" ] || { echo "ARRÊT : l'archive n'a pas été produite."; exit 1; }
+
+echo
+echo "=== 1b. Export en Developer ID ==="
+cat > "$DERIVED/export.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>method</key><string>developer-id</string>
+  <key>teamID</key><string>$EQUIPE</string>
+  <key>signingStyle</key><string>automatic</string>
+  <key>destination</key><string>export</string>
+</dict>
+</plist>
+PLIST
+
+xcodebuild -exportArchive -archivePath "$ARCHIVE" \
+  -exportOptionsPlist "$DERIVED/export.plist" \
+  -exportPath "$DERIVED/export" \
+  -allowProvisioningUpdates | tail -3
+
+APP="$DERIVED/export/Gramatix.app"
+[ -d "$APP" ] || { echo "ARRÊT : Gramatix.app n'a pas été exportée."; exit 1; }
 
 VERSION="${1:-$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Contents/Info.plist")}"
 echo "Version : $VERSION"

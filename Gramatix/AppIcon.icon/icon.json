@@ -1,0 +1,106 @@
+{
+  "fill-specializations" : [
+    {
+      "value" : "system-light"
+    },
+    {
+      "appearance" : "dark",
+      "value" : "system-dark"
+    }
+  ],
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "display-p3:0.25806,0.42407,0.90479,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "display-p3:0.30469,0.49585,0.90332,1.00000"
+              }
+            }
+          ],
+          "hidden" : false,
+          "image-name" : "left_dark.svg",
+          "name" : "left_dark",
+          "position" : {
+            "scale" : 0.95,
+            "translation-in-points" : [
+              -109.48299602754383,
+              62.12461429539462
+            ]
+          }
+        },
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "display-p3:0.29980,0.61279,0.57568,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "display-p3:0.32007,0.67578,0.62012,1.00000"
+              }
+            }
+          ],
+          "hidden" : false,
+          "image-name" : "right_dark.svg",
+          "name" : "right_dark",
+          "position" : {
+            "scale" : 0.95,
+            "translation-in-points" : [
+              101.758975937954,
+              67.67389698061538
+            ]
+          }
+        },
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "display-p3:0.40601,0.41528,0.92627,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "display-p3:0.46460,0.25146,0.90479,1.00000"
+              }
+            }
+          ],
+          "hidden" : false,
+          "image-name" : "up_dark.svg",
+          "name" : "up_dark",
+          "position" : {
+            "scale" : 0.95,
+            "translation-in-points" : [
+              6.563564600112159,
+              -124.92458084930786
+            ]
+          }
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.6
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.2
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "circles" : [
+      "watchOS"
+    ],
+    "squares" : "shared"
+  }
+}
