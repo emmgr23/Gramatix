@@ -283,6 +283,14 @@ struct ProfileView: View {
             SectionHeading(UIText.t("By language", in: app))
 
             VStack(spacing: 0) {
+                // UN TABLEAU NOMME SES COLONNES UNE FOIS (29/12). Les trois
+                // libellés vivaient sous CHAQUE nombre de CHAQUE ligne : avec
+                // six langues, « words », « clean » et « precision » étaient
+                // écrits dix-huit fois. Répété, un libellé cesse d'informer et
+                // devient du bruit gris entre les chiffres qu'on vient lire.
+                columnHeader
+                Divider()
+
                 let rows = progress.languages
                 ForEach(Array(rows.enumerated()), id: \.element) { index, language in
                     languageRow(language)
@@ -369,10 +377,11 @@ struct ProfileView: View {
                 }
                 Spacer(minLength: 0)
                 if lookedUpWords > 0 || lookedUpSentences > 0 {
+                    // Au rang des mentions, pas à celui des pastilles : ces
+                    // deux comptes se cherchent, ils ne se parcourent pas.
                     Text("\(lookedUpWords) \(UIText.t("words looked up", in: app)) · \(lookedUpSentences) \(UIText.t("sentences checked", in: app))")
-                        .font(.system(size: 11))
+                        .rowMeta()
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
                 }
             }
             .padding(.leading, 36)
@@ -410,17 +419,34 @@ struct ProfileView: View {
         return recent - previous
     }
 
-    private func count(_ value: String, _ label: String, strong: Bool = false) -> some View {
-        VStack(alignment: .trailing, spacing: 1) {
-            Text(value)
-                .font(.system(size: 13, weight: strong ? .semibold : .medium))
-                .monospacedDigit()
-                .foregroundStyle(strong ? Color.primary : Color.secondary)
-            Text(label)
-                .font(.system(size: 10))
-                .foregroundStyle(.secondary)
+    /// Les trois noms de colonnes, à la largeur exacte des nombres qu'ils
+    /// surplombent. `columnWidth` est partagé pour que rien ne dérive le jour
+    /// où l'un des deux changera.
+    private static let columnWidth: CGFloat = 66
+
+    private var columnHeader: some View {
+        HStack(spacing: 12) {
+            Spacer(minLength: 8)
+            ForEach([UIText.t("words", in: app),
+                     UIText.t("clean", in: app),
+                     UIText.t("precision", in: app)], id: \.self) { title in
+                Text(title)
+                    .rowMeta()
+                    .frame(width: Self.columnWidth, alignment: .trailing)
+            }
         }
-        .frame(width: 66, alignment: .trailing)
+        .padding(.horizontal, 14)
+        .padding(.top, 10)
+        .padding(.bottom, 7)
+    }
+
+    private func count(_ value: String, _ label: String, strong: Bool = false) -> some View {
+        Text(value)
+            .font(.system(size: 13, weight: strong ? .semibold : .medium))
+            .monospacedDigit()
+            .foregroundStyle(strong ? Color.primary : Color.secondary)
+            .frame(width: Self.columnWidth, alignment: .trailing)
+            .accessibilityLabel("\(label) \(value)")
     }
 
     // MARK: - 5. Quelle connexion sert le mieux
