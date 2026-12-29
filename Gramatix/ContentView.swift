@@ -1118,16 +1118,19 @@ struct WorkspaceSettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 if let ci = selectedIndex {
-                    // Actions first (the content you edit most), then the card's
-                    // name / shortcut / look & behaviour below.
+                    // DEUX TITRES À UNE LETTRE L'UN DE L'AUTRE (29/12). La page
+                    // s'appelle « Cards », la liste du haut « Cards », et ce
+                    // bloc « Card ». Trois choses différentes, le même mot, sur
+                    // le même écran : il faut relire pour savoir de laquelle on
+                    // parle, et une interface ne doit jamais se faire relire.
                     settingsCard("Actions") { cardActions(ci) }
-                    settingsCard("Card") {
+                    settingsCard("This card") {
                         cardMeta(ci)
                         Divider().opacity(0.25)
                         cardAppearance(ci)
                     }
                 } else {
-                    settingsCard("Card") {
+                    settingsCard("This card") {
                         Text("Select a card to edit.").foregroundStyle(.secondary)
                     }
                 }

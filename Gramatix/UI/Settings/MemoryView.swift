@@ -64,7 +64,7 @@ struct MemorySection: View {
                 if isRealLanguage { limitRow; addRow }
                 if tab == .unassigned {
                     Text(L("These memories have no language yet — assign one so they can be applied."))
-                        .font(.caption).foregroundStyle(.secondary)
+                        .rowHint()
                 }
                 memoryList
             } else {
@@ -168,13 +168,13 @@ struct MemorySection: View {
         if let l = bucketLanguage {
             HStack(spacing: 12) {
                 Label("≈ \(store.estimatedTokens(for: l)) \(L("tokens/request"))", systemImage: "bolt.fill")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .rowHint()
                 Spacer()
                 Stepper(value: Binding(get: { store.limit(for: l) },
                                        set: { store.setLimit($0, for: l) }),
                         in: 1...15) {
                     Text("\(L("Applied per request")): \(store.limit(for: l))")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .rowHint()
                 }
                 .fixedSize()
             }

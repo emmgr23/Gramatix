@@ -87,7 +87,7 @@ struct OnboardingView: View {
             .padding(12)
             .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 10))
             Text("You can grant it now or later — the app will keep reminding you until it's on.")
-                .font(.caption).foregroundStyle(.secondary)
+                .rowHint()
         }
     }
 
@@ -143,7 +143,7 @@ struct OnboardingView: View {
                                 .foregroundStyle(.tint).background(.tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(module.name).font(.subheadline.weight(.semibold))
-                                Text(module.summary).font(.caption).foregroundStyle(.secondary)
+                                Text(module.summary).rowHint()
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer()

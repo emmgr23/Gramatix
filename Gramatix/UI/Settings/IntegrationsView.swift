@@ -89,7 +89,7 @@ struct IntegrationsView: View {
         HStack(spacing: 8) {
             Image(systemName: "square.stack.3d.up.fill").foregroundStyle(.orange)
             Text(group.name).font(.subheadline.weight(.semibold))
-            Text("\(group.profiles.count) profiles").font(.caption).foregroundStyle(.secondary)
+            Text("\(group.profiles.count) profiles").rowHint()
             Spacer()
             Label("Same provider — pooling both risks a ban", systemImage: "exclamationmark.triangle.fill")
                 .font(.caption2).foregroundStyle(.orange)
@@ -179,7 +179,7 @@ struct IntegrationsView: View {
                         Image(systemName: notice.kind.systemImage).foregroundStyle(notice.kind.color)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(notice.kind.title).font(.subheadline.weight(.semibold))
-                            Text(notice.message).font(.caption).foregroundStyle(.secondary)
+                            Text(notice.message).rowHint()
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 8)
@@ -196,7 +196,7 @@ struct IntegrationsView: View {
                     HStack {
                         Spacer()
                         Button("Clear all") { services.notices.clear() }
-                            .buttonStyle(.plain).font(.caption).foregroundStyle(.secondary)
+                            .buttonStyle(.plain).rowHint()
                     }
                 }
             }
@@ -210,11 +210,11 @@ struct IntegrationsView: View {
         Text("Your connections").font(.headline)
         if profiles.isEmpty {
             Text("No connection yet. Add one below — the free tiers need only a free API key.")
-                .font(.caption).foregroundStyle(.secondary)
+                .rowHint()
         }
         if services.preferences.activeProfileIDs.count >= 2 {
             Text("\(services.preferences.activeProfileIDs.count) connections pooled — if one fails or hits its free limit, Gramatix falls back to the next (top = highest priority).")
-                .font(.caption).foregroundStyle(.secondary)
+                .rowHint()
         }
         ForEach(providerGroups) { group in
             if group.profiles.count >= 2 {
@@ -290,13 +290,13 @@ struct ModelQualityNote: View {
                     .font(.subheadline.weight(.semibold))
 
                 Text("Correction, translation and rephrasing work well on every supported model, including the free tiers.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .rowHint()
 
                 if expanded {
                     Text("The learning content is more demanding. Grammar rules, explanations and practice cards require real reasoning, so their quality scales with the model: a small free model can occasionally produce an imprecise or clumsy rule. Gramatix compensates automatically (focused examples, a fact-check pass) and every rule can be regenerated in one click.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .rowHint()
                     Text("For the clearest, most reliable explanations, use a top-tier model (Claude, GPT-4 class). You can start free and regenerate your rules with a better model at any time, nothing is lost.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .rowHint()
                 }
 
                 Button {
@@ -384,7 +384,7 @@ struct ProfileCard: View {
                         .help("Change this connection's priority")
                     }
                 }
-                Text(profile.subtitle).font(.caption).foregroundStyle(.secondary)
+                Text(profile.subtitle).rowHint()
             }
             Spacer(minLength: 8)
 
@@ -490,13 +490,13 @@ struct ConnectionUsageView: View {
                             .font(.system(size: 28, weight: .bold)).monospacedDigit()
                         Text(L("tokens") + " " + L("since") + " "
                              + usage.resetDate(profileID: pid).formatted(date: .abbreviated, time: .omitted))
-                            .font(.caption).foregroundStyle(.secondary)
+                            .rowHint()
                         HStack(spacing: 6) {
                             Image(systemName: "arrow.up.arrow.down")
                             Text("\(usage.requestTotal(profileID: pid)) \(L("requests"))")
                                 .monospacedDigit()
                         }
-                        .font(.caption).foregroundStyle(.secondary)
+                        .rowHint()
                         .padding(.top, 2)
                     } else {
                         // Big figure = the tapped day, or the 30-day total when nothing
@@ -504,7 +504,7 @@ struct ConnectionUsageView: View {
                         Text("\(shownTokens)")
                             .font(.system(size: 28, weight: .bold)).monospacedDigit()
                         Text(shownLabel)
-                            .font(.caption).foregroundStyle(.secondary)
+                            .rowHint()
                         HStack(spacing: 6) {
                             Image(systemName: "arrow.up.arrow.down")
                             Text("\(shownRequests) \(L("requests"))")
@@ -627,7 +627,7 @@ struct AddConnectionRow: View {
                     }
                 }
                 Text(module.summary)
-                    .font(.caption).foregroundStyle(.secondary)
+                    .rowHint()
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -773,11 +773,11 @@ struct ProfileEditorView: View {
                 TextField("Or type a model id", text: $model)
                 if model.isEmpty {
                     Text("Automatic: uses the provider's default model.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .rowHint()
                 }
                 if let rec = modelRecommendation {
                     Label { Text(rec) } icon: { Image(systemName: "sparkles") }
-                        .font(.caption).foregroundStyle(.secondary)
+                        .rowHint()
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -806,7 +806,7 @@ struct ProfileEditorView: View {
         case .loading:
             HStack(spacing: 6) {
                 CardSpinner()
-                Text("Loading…").font(.caption).foregroundStyle(.secondary)
+                Text("Loading…").rowHint()
             }
         case .loaded(let n):
             Label("\(n) models", systemImage: "checkmark.circle.fill")
@@ -987,7 +987,7 @@ struct InlineProfileEditor: View {
         switch fetchPhase {
         case .idle: EmptyView()
         case .loading:
-            HStack(spacing: 6) { CardSpinner(); Text("Loading…").font(.caption).foregroundStyle(.secondary) }
+            HStack(spacing: 6) { CardSpinner(); Text("Loading…").rowHint() }
         case .loaded(let n):
             Label("\(n) models", systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.green)
         case .failed(let m):

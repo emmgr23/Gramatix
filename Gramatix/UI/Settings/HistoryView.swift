@@ -169,7 +169,7 @@ struct HistoryView: View {
                 .font(.callout)
                 .lineLimit(2)
             Text(entry.date, format: .dateTime.day().month().hour().minute())
-                .font(.caption).foregroundStyle(.secondary)
+                .rowHint()
         }
         .padding(.vertical, 2)
     }
@@ -195,7 +195,7 @@ struct HistoryDetailView: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(entry.date, format: .dateTime.weekday().day().month().year().hour().minute())
-                        .font(.caption).foregroundStyle(.secondary)
+                        .rowHint()
                     Spacer()
                     // Export this card as a TRANSPARENT PNG (alpha background,
                     // rounded corners cut out, the dark tint half-see-through) —
