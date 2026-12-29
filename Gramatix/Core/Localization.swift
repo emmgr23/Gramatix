@@ -64,6 +64,9 @@ enum UIText {
             // NabuKey, et c'est celui que les gens voient sur les trois.
             "Feature": "Feature", "Report": "Signaler",
             "Check for updates…": "Chercher une mise à jour…",
+            "Gramatix needs Accessibility to read your selection.":
+                "Gramatix a besoin de l'Accessibilité pour lire ta sélection.",
+            "Opening System Settings…": "Ouverture des Réglages Système…",
             "Update to Gramatix": "Mettre à jour vers Gramatix",
             // Feature Requests
             "Feature Requests": "Suggestions", "New idea": "Nouvelle idée",

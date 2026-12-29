@@ -2610,9 +2610,6 @@
         }
       }
     },
-    "Finish" : {
-
-    },
     "Flashcards generated per error" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5240,9 +5237,6 @@
     "Select any text anywhere on your Mac, hold right-click, and get an instant correction, translation, grammar explanation and more — in a floating card. Let's set it up in a minute." : {
 
     },
-    "Select some text anywhere, then HOLD right-click for about a second. The floating card appears at your cursor. Enjoy!" : {
-
-    },
     "Selected" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5484,6 +5478,9 @@
         }
       }
     },
+    "Show the tutorial again" : {
+
+    },
     "Shown as a chip on the card, generated when clicked. Click to run it instantly instead." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5723,6 +5720,9 @@
         }
       }
     },
+    "The first-run guide: the Accessibility permission, connecting an AI, and the gesture itself." : {
+
+    },
     "The keyboard trigger is optional and works alongside the mouse — and it never loses your selection." : {
       "localizations" : {
         "es" : {
@@ -5816,6 +5816,9 @@
           }
         }
       }
+    },
+    "There is only one gesture to learn." : {
+
     },
     "This language needs a one-time translation by your connected model." : {
       "extractionState" : "stale",
@@ -6139,6 +6142,9 @@
           }
         }
       }
+    },
+    "Tutorial" : {
+
     },
     "Two keys from the same provider?" : {
 

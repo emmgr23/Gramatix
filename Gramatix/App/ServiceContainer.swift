@@ -44,6 +44,10 @@ final class ServiceContainer: ObservableObject {
     let router: LLMRouter
     let panelController: FloatingPanelController
 
+    /// Quand le geste a buté sur l'autorisation manquante pour la dernière
+    /// fois. Sert à distinguer un premier essai d'une personne qui insiste.
+    private var lastAccessibilityRefusal = Date.distantPast
+
     private let monitor = GlobalRightClickMonitor()
     private let hotKey = GlobalHotKeyMonitor()
     private var cancellables = Set<AnyCancellable>()
@@ -263,10 +267,40 @@ final class ServiceContainer: ObservableObject {
 
         GramatixLog.trigger("triggered — backend=\(preferences.activeBackend.rawValue)")
 
-        // Must have accessibility permission to read the selection.
+        // SANS L'ACCESSIBILITÉ, LE GESTE ÉCHOUAIT EN SILENCE (29/12).
+        //
+        // Le maintien était bien détecté, le journal le montre quatre fois de
+        // suite, et tout s'arrêtait ici. `promptIfNeeded` n'y pouvait rien :
+        // macOS ne montre sa demande QU'UNE FOIS, et plus jamais ensuite. Donc
+        // l'utilisateur sélectionne, maintient, et il ne se passe rien. Rien
+        // ne distingue « il manque une autorisation » de « l'application est
+        // cassée », et c'est le défaut le plus cher d'une fonction qui
+        // n'ouvre aucune fenêtre quand elle réussit.
+        //
+        // La pastille existait déjà pour exactement ce problème, mais n'était
+        // câblée que sur le raccourci clavier. Elle l'est maintenant ici.
+        //
+        // DIRE, PUIS AGIR. Au premier refus on explique et on laisse macOS
+        // poser sa question. Si le geste est refait dans les quarante
+        // secondes, c'est que la personne insiste et que la demande du système
+        // n'est pas venue : on lui ouvre le bon panneau des Réglages. Ouvrir
+        // les Réglages d'emblée serait brutal, ne rien faire la deuxième fois
+        // serait un mur.
         guard permissions.isTrusted else {
-            GramatixLog.trigger("no accessibility permission — prompting")
-            permissions.promptIfNeeded()
+            let insisting = Date().timeIntervalSince(lastAccessibilityRefusal) < 40
+            lastAccessibilityRefusal = Date()
+            if insisting {
+                GramatixLog.trigger("no accessibility permission — opening System Settings")
+                ControlHUD.show(UIText.t("Opening System Settings…", in: preferences.appLanguage),
+                                kind: .warning, seconds: 2.4)
+                permissions.openSystemSettings()
+            } else {
+                GramatixLog.trigger("no accessibility permission — prompting")
+                ControlHUD.show(UIText.t("Gramatix needs Accessibility to read your selection.",
+                                         in: preferences.appLanguage),
+                                kind: .warning, seconds: 2.8)
+                permissions.promptIfNeeded()
+            }
             return
         }
 

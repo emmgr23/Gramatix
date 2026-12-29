@@ -166,16 +166,21 @@ struct OnboardingView: View {
         }
     }
 
+    /// LE DERNIER ÉCRAN ENSEIGNE LE GESTE, il ne l'évoque plus. Il disait
+    /// « HOLD right-click for about a second » : une phrase grise, à l'endroit
+    /// où l'on a cessé de lire, et une durée fausse par-dessus le marché, le
+    /// réglage d'usine étant à 0,3 s. Voir OnboardingGesture.
     private var done: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 52)).foregroundStyle(.green)
-            Text("You're all set").font(.largeTitle.weight(.bold))
-            Text("Select some text anywhere, then HOLD right-click for about a second. The floating card appears at your cursor. Enjoy!")
-                .multilineTextAlignment(.center).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+        VStack(spacing: 20) {
+            VStack(spacing: 6) {
+                Text("You're all set").font(.title2.weight(.bold))
+                Text("There is only one gesture to learn.")
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity)
+
+            OnboardingGesture(holdSeconds: services.preferences.triggerHoldSeconds)
         }
-        .frame(maxWidth: .infinity)
     }
 
     private func stepHeader(_ title: String, _ subtitle: String) -> some View {
@@ -193,11 +198,12 @@ struct OnboardingView: View {
                 Button("Back") { step -= 1 }
             }
             Spacer()
-            Button(step == lastStep ? "Finish" : "Skip setup") {
-                if step == lastStep { onFinish() } else { onFinish() }
-            }
-            .buttonStyle(.plain).foregroundStyle(.secondary)
+            // Un seul bouton de sortie par écran. Le dernier en portait deux,
+            // « Finish » et « Start using Gramatix », qui faisaient la même
+            // chose : deux fois le même choix n'est pas un choix.
             if step < lastStep {
+                Button("Skip setup") { onFinish() }
+                    .buttonStyle(.plain).foregroundStyle(.secondary)
                 Button("Next") { step += 1 }
                     .buttonStyle(.borderedProminent)
             } else {

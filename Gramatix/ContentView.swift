@@ -500,6 +500,10 @@ private struct WindowTitleDragSurface: NSViewRepresentable {
 struct GeneralSettingsView: View {
     @EnvironmentObject var services: ServiceContainer
 
+    /// Le même drapeau que celui qui garde le tutoriel au premier lancement :
+    /// le remettre à faux rouvre la fenêtre, sans autre mécanisme.
+    @AppStorage("onboardingCompleted") private var onboardingCompleted = false
+
     /// Les deux écrans communautaires, en feuille depuis cette page.
     @State private var showingFeature = false
     @State private var showingReport = false
@@ -732,6 +736,25 @@ struct GeneralSettingsView: View {
             // plus et le menu devenait une liste. Ils sont rares à l'usage,
             // on les ouvre quand on a quelque chose à dire, donc ils sont ici,
             // en feuille, comme dans NabuKey.
+            // LE TUTORIEL NE DOIT PLUS SE PERDRE (29/12). Il ne s'ouvrait
+            // qu'une fois, au tout premier lancement, et le drapeau survit aux
+            // mises à jour comme au changement d'identifiant. Résultat : emm
+            // n'a pas pu revoir son propre tutoriel, et personne ne peut
+            // réapprendre le geste après l'avoir oublié.
+            Section("Tutorial") {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("The first-run guide: the Accessibility permission, connecting an AI, and the gesture itself.")
+                        .font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button {
+                        onboardingCompleted = false
+                    } label: {
+                        Label("Show the tutorial again", systemImage: "graduationcap.fill")
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
             Section("Feature requests and reports") {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Suggest a feature and vote on what others asked for, or tell me about a problem in a private thread. Both live in iCloud, with no account to create.")
