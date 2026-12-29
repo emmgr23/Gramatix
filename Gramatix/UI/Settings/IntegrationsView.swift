@@ -472,19 +472,47 @@ struct ConnectionUsageView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
-                    // Big figure = the tapped day, or the 30-day total when nothing
-                    // is selected. Tap a bar for a day; tap empty space for the month.
-                    Text("\(shownTokens)")
-                        .font(.system(size: 28, weight: .bold)).monospacedDigit()
-                    Text(shownLabel)
+                    // UN GRAND ZÉRO QUI CONTREDISAIT SON VOISIN (29/12). La
+                    // carte annonçait « 0 · Last 30 days · 0 requests » et, à
+                    // trois centimètres de là, « 95 requests · 482854 tokens
+                    // since 7 Aug 2026 ». Les deux chiffres étaient justes, ils
+                    // ne mesurent pas la même chose : l'un la fenêtre de trente
+                    // jours, l'autre le total depuis la remise à zéro. Mais
+                    // personne ne peut deviner ça, et le lecteur conclut que
+                    // l'application compte mal.
+                    //
+                    // Quand les trente jours sont vides et que le total ne
+                    // l'est pas, c'est le total qui devient le grand chiffre :
+                    // c'est le seul qui a quelque chose à dire. Le zéro
+                    // disparaît, et le bloc en dessous explique le reste.
+                    if selectedDay == nil && shownTokens == 0 && usage.total(profileID: pid) > 0 {
+                        Text("\(usage.total(profileID: pid))")
+                            .font(.system(size: 28, weight: .bold)).monospacedDigit()
+                        Text(L("tokens") + " " + L("since") + " "
+                             + usage.resetDate(profileID: pid).formatted(date: .abbreviated, time: .omitted))
+                            .font(.caption).foregroundStyle(.secondary)
+                        HStack(spacing: 6) {
+                            Image(systemName: "arrow.up.arrow.down")
+                            Text("\(usage.requestTotal(profileID: pid)) \(L("requests"))")
+                                .monospacedDigit()
+                        }
                         .font(.caption).foregroundStyle(.secondary)
-                    HStack(spacing: 6) {
-                        Image(systemName: "arrow.up.arrow.down")
-                        Text("\(shownRequests) \(L("requests"))")
-                            .monospacedDigit()
+                        .padding(.top, 2)
+                    } else {
+                        // Big figure = the tapped day, or the 30-day total when nothing
+                        // is selected. Tap a bar for a day; tap empty space for the month.
+                        Text("\(shownTokens)")
+                            .font(.system(size: 28, weight: .bold)).monospacedDigit()
+                        Text(shownLabel)
+                            .font(.caption).foregroundStyle(.secondary)
+                        HStack(spacing: 6) {
+                            Image(systemName: "arrow.up.arrow.down")
+                            Text("\(shownRequests) \(L("requests"))")
+                                .monospacedDigit()
+                        }
+                        .font(.caption).foregroundStyle(selectedDay == nil ? .secondary : .primary)
+                        .padding(.top, 2)
                     }
-                    .font(.caption).foregroundStyle(selectedDay == nil ? .secondary : .primary)
-                    .padding(.top, 2)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 4) {
@@ -494,11 +522,16 @@ struct ConnectionUsageView: View {
                         Label(L("Reset"), systemImage: "arrow.counterclockwise")
                     }
                     .controlSize(.small)
-                    // Running counter since the last reset (what Reset clears).
+                    // Le compteur depuis la remise à zéro, que Reset efface.
+                    // Masqué quand il est DEVENU le grand chiffre à gauche :
+                    // la même mesure deux fois sur une carte, c'est une de
+                    // trop.
+                    if !(selectedDay == nil && shownTokens == 0 && usage.total(profileID: pid) > 0) {
                     Text("\(usage.requestTotal(profileID: pid)) \(L("requests")) · \(usage.total(profileID: pid)) \(L("tokens")) \(L("since")) "
                          + usage.resetDate(profileID: pid).formatted(date: .abbreviated, time: .omitted))
                         .font(.caption2).foregroundStyle(.secondary).monospacedDigit()
                         .multilineTextAlignment(.trailing)
+                    }
                 }
             }
 

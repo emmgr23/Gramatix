@@ -590,7 +590,7 @@ struct GeneralSettingsView: View {
                     }
                 }
                 Text("The keyboard trigger is optional and works alongside the mouse — and it never loses your selection.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .rowHint()
 
                 // Hold duration — universal (applies to both mouse and keyboard).
                 HStack {
@@ -611,7 +611,7 @@ struct GeneralSettingsView: View {
                     set: { services.preferences.showDockIcon = $0 }
                 ))
                 Text("Off keeps Gramatix in the menu bar only. The menu-bar icon is always shown.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .rowHint()
 
                 Picker("Dock icon", selection: Binding(
                     get: { services.preferences.dockIconTheme },
@@ -622,14 +622,14 @@ struct GeneralSettingsView: View {
                 .pickerStyle(.segmented)
                 .disabled(!services.preferences.showDockIcon)
                 Text("Automatic follows the system appearance. Light and Dark force one version.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .rowHint()
 
                 Toggle("Liquid Glass window", isOn: Binding(
                     get: { services.preferences.liquidGlassWindow },
                     set: { services.preferences.liquidGlassWindow = $0 }
                 ))
                 Text("Experimental. Makes this window translucent — title bar included — with Apple's Liquid Glass material (macOS 26), so it refracts your desktop. Off keeps the standard window. (Each card's own Liquid Glass is set in its personalization.)")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .rowHint()
 
                 if services.preferences.liquidGlassWindow {
                     HStack {
@@ -643,7 +643,7 @@ struct GeneralSettingsView: View {
                         set: { services.preferences.liquidGlassWindowOpacity = $0 }
                     ), in: 0...0.8)
                     Text("0% = pure, clear glass that refracts your desktop. Higher = a darker, more solid frosted glass — easier to read over a busy wallpaper.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .rowHint()
                 }
             }
 
@@ -663,7 +663,7 @@ struct GeneralSettingsView: View {
                     }
                 }
                 Text("Your choice, never automatic. New rules and flashcards are explained in this language right away (only the example sentences stay in the language being learned).")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .rowHint()
 
                 // Il ne reste que l'invitation à relancer : le catalogue de chaînes
                 // se résout au démarrage, pas à chaud.
@@ -695,13 +695,13 @@ struct GeneralSettingsView: View {
                     set: { services.preferences.lessonsInTargetLanguage = $0 }
                 ))
                 Text("Even with the interface in your language: English rules in English, German rules in German. Existing rules keep their language until you regenerate them.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .rowHint()
             }
 
             Section("My languages (priority order)") {
                 if services.preferences.priorityLanguages.isEmpty {
                     Text("Add the languages you write in. When a word is ambiguous (e.g. « ocasion »), the app corrects it in the highest-priority language.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .rowHint()
                 }
                 ForEach(Array(services.preferences.priorityLanguages.enumerated()), id: \.offset) { index, lang in
                     HStack(spacing: 8) {
@@ -744,7 +744,7 @@ struct GeneralSettingsView: View {
             Section("Tutorial") {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("The first-run guide: the Accessibility permission, connecting an AI, and the gesture itself.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .rowHint()
                         .fixedSize(horizontal: false, vertical: true)
                     Button {
                         onboardingCompleted = false
@@ -758,7 +758,7 @@ struct GeneralSettingsView: View {
             Section("Feature requests and reports") {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Suggest a feature and vote on what others asked for, or tell me about a problem in a private thread. Both live in iCloud, with no account to create.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .rowHint()
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 10) {
                         Button {
@@ -1024,7 +1024,7 @@ struct WorkspaceSettingsView: View {
             Text("New card")
                 .font(.headline)
             Text("Pick a starting point — you can rename it and change everything afterwards.")
-                .font(.caption).foregroundStyle(.secondary)
+                .rowHint()
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
                 ForEach(Card.templates) { template in
                     templateTile(template)
@@ -1052,7 +1052,7 @@ struct WorkspaceSettingsView: View {
                     Spacer(minLength: 0)
                 }
                 Text(template.tagline)
-                    .font(.caption).foregroundStyle(.secondary)
+                    .rowHint()
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 // The template's sections, as the same colour-coded icons the
@@ -1401,7 +1401,7 @@ struct WorkspaceSettingsView: View {
                 Text(cards[ci].triggerModifiers == 0
                      ? "None — the bare trigger opens the default card."
                      : "Hold \(TriggerModifier.symbols(for: cards[ci].triggerModifiers)) while triggering to open this card.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .rowHint()
                     .lineLimit(2)
                     .multilineTextAlignment(.trailing)
                     // Bounded + wrappable: a long caption must NEVER inflate the
@@ -1418,7 +1418,7 @@ struct WorkspaceSettingsView: View {
         Group {
             if cards[ci].actions.isEmpty {
                 Text("No actions yet. Add one below.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .rowHint()
             }
 
             // Actions: flat rows separated by a hairline — no boxed rectangles,
@@ -1540,7 +1540,7 @@ struct WorkspaceSettingsView: View {
                         Text(UIText.t(actionDisplayName(action), in: app))
                             .font(.subheadline.weight(.semibold))
                         Text(UIText.t(action.task.subtitle, in: app))
-                            .font(.caption).foregroundStyle(.secondary)
+                            .rowHint()
                             .lineLimit(1)
                     }
 
@@ -1551,7 +1551,7 @@ struct WorkspaceSettingsView: View {
                     // a big empty middle. Hidden once expanded — the controls take over.
                     if !expanded {
                         Text(summaryText(action))
-                            .font(.caption).foregroundStyle(.secondary)
+                            .rowHint()
                             .lineLimit(1)
                             .layoutPriority(-1)   // truncate this before the title
                     }
@@ -2031,7 +2031,7 @@ struct WorkspaceSettingsView: View {
         return VStack(alignment: .leading, spacing: 6) {
             if langs.isEmpty {
                 Text("No language — defaults to English.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .rowHint()
             }
             FlowLayout(spacing: 6, lineSpacing: 6) {
                 ForEach(langs, id: \.self) { lang in
@@ -2845,7 +2845,7 @@ struct AdvancedSettingsView: View {
             HStack {
                 Text("Debug log").font(.headline)
                 Text("\(store.displayLines.count) lines")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .rowHint()
                 Spacer()
 
                 // Live (since last Clear) · Today (everything) · saved days (5-day).
@@ -2889,7 +2889,7 @@ struct AdvancedSettingsView: View {
                         }
                         if store.displayLines.isEmpty {
                             Text("No logs to show. Use Gramatix (trigger a correction, generate a lesson) and they'll appear here.")
-                                .font(.caption).foregroundStyle(.secondary)
+                                .rowHint()
                         }
                     }
                     .padding(8)
