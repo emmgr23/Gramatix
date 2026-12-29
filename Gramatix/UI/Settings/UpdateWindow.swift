@@ -203,7 +203,11 @@ private struct UpdateWindowView: View {
 
     @ViewBuilder private func stopped(_ why: String) -> some View {
         title(bt(BoardPhrase.updateStopped))
-        detail(bt(BoardPhrase.updateNothingChanged).replacingOccurrences(of: "{why}", with: why))
+        // Le point final appartient à la phrase, pas à la raison : plusieurs
+        // raisons finissent déjà par un point, et on lisait « remplacer.. ».
+        detail(bt(BoardPhrase.updateNothingChanged)
+                .replacingOccurrences(of: "{why}",
+                                      with: why.hasSuffix(".") ? String(why.dropLast()) : why))
         buttons {
             Button(bt(BoardPhrase.close)) { close() }.keyboardShortcut(.cancelAction)
             Button(bt(BoardPhrase.updateRetry)) { update.install() }
