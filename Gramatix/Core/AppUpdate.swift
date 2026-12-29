@@ -299,6 +299,27 @@ final class AppUpdate: ObservableObject {
         case .ready, .failed: break
         case .idle, .running: return
         }
+        // RIEN À REMPLACER QUAND RIEN N'EST INSTALLÉ (29/12).
+        //
+        // L'échange vise /Applications/Gramatix.app. Lancée depuis Xcode, cette
+        // app n'existe pas, et `renamex_np` rendait ENOENT, affiché tel quel :
+        //
+        //     macOS would not replace the app (No such file or directory)
+        //
+        // emm a lu ça après un téléchargement réussi et cinq barrières
+        // franchies, et il a cru la mécanique cassée. Elle ne l'était pas : elle
+        // refusait correctement de remplacer une application absente, mais en
+        // accusant macOS, et avec le vocabulaire d'un appel système.
+        //
+        // La boucle quotidienne portait déjà ce garde-fou. `checkNow`, lui, ne
+        // l'a pas, et c'est voulu : chercher depuis une build de développement
+        // est utile. C'est INSTALLER qui n'a pas de sens, et c'est donc ici que
+        // la question se pose, une fois, avec des mots lisibles.
+        guard Bundle.main.bundleURL.standardizedFileURL == Self.installed.standardizedFileURL else {
+            state = .failed(bt(BoardPhrase.updateNotInstalled))
+            GramatixLog.error("mise à jour : rien à remplacer, cette copie ne vient pas d'Applications")
+            return
+        }
         progress = 0
         advance(to: .downloading)
         work = Task {

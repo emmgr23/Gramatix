@@ -388,12 +388,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc private func openFromMenu() { openMainWindow() }
 
-    /// Ouvre les réglages sur la carte de mise à jour, et lance la recherche
-    /// quand il n'y a encore rien à proposer : un menu qui dit « chercher »
-    /// doit chercher, pas seulement montrer un écran.
+    /// UNE FENÊTRE, PAS UNE PAGE DE RÉGLAGES (corrigé le 29/12).
+    ///
+    /// Cette entrée ouvrait la fenêtre principale sur Général. Autrement dit
+    /// elle demandait de retrouver, au milieu des cases à cocher, la chose
+    /// qu'on venait justement de demander, dans une fenêtre qui recouvre le
+    /// travail en cours. Une mise à jour est un moment, pas un réglage : elle
+    /// a sa propre petite fenêtre flottante, comme dans Vigyl.
     @objc private func updateFromMenu() {
         if !AppUpdate.shared.isAvailable { AppUpdate.shared.checkNow() }
-        openMainWindow(tab: .general)
+        UpdateWindow.shared.show()
     }
     @objc private func openHistory() { openMainWindow(tab: .history) }
     @objc private func quitApp() { NSApp.terminate(nil) }

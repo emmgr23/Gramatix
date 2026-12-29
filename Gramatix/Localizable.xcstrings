@@ -238,6 +238,9 @@
         }
       }
     },
+    "%lld %%" : {
+
+    },
     "%lld card%@" : {
       "extractionState" : "stale",
       "localizations" : {

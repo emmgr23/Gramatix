@@ -545,4 +545,14 @@ enum BoardPhrase {
     static let updateChecking = BoardText(en: "Checking the signature…", fr: "Vérification de la signature…")
     static let updateReplacing = BoardText(en: "Installing, Gramatix will reopen…",
                                            fr: "Installation, Gramatix va se rouvrir…")
+    static let updateLooking = BoardText(en: "Looking for a new version…",
+                                         fr: "Recherche d'une nouvelle version…")
+    static let updateStopped = BoardText(en: "Update stopped", fr: "Mise à jour arrêtée")
+    static let updateNothingChanged = BoardText(en: "Nothing changed: {why}.",
+                                                fr: "Rien n'a changé : {why}.")
+    static let updateRetry = BoardText(en: "Try again", fr: "Réessayer")
+    static let updateUpToDate = BoardText(en: "You are up to date.", fr: "Tu es à jour.")
+    static let updateNotInstalled = BoardText(
+        en: "This copy runs from Xcode, not from Applications, so there is nothing to replace.",
+        fr: "Cette copie tourne depuis Xcode, pas depuis Applications : il n'y a rien à remplacer.")
 }
