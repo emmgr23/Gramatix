@@ -247,10 +247,25 @@ shasum -a 256 "$DMG" "$ZIP"
 # LES DEUX FICHIERS, ET C'EST VOULU. Le DMG est pour qui télécharge à la main.
 # Le zip est pour la mise à jour automatique, qui ne sait lire que lui et qui
 # cherche un fichier nommé Gramatix….zip (voir Gramatix/Core/AppUpdate.swift).
+# LES NOTES SONT ÉCRITES À L'AVANCE, PAS IMPROVISÉES ICI (29/12). La fenêtre de
+# mise à jour les affiche telles quelles : c'est le seul endroit où la personne
+# lit ce qu'elle s'apprête à installer. Une phrase générique y est une occasion
+# perdue. Outils/notes/v1.1.md pour la version 1.1, et ainsi de suite.
+NOTES="$RACINE/Outils/notes/v$VERSION.md"
+INSTALLATION="Download the DMG, drag Gramatix onto Applications, and grant Accessibility in System Settings."
+if [ -f "$NOTES" ]; then
+  CORPS="$(cat "$NOTES")
+
+$INSTALLATION"
+else
+  echo "Note : pas de $NOTES, les notes de version seront la seule phrase d'installation."
+  CORPS="$INSTALLATION"
+fi
+
 gh release create "v$VERSION" "$DMG" "$ZIP" \
   --repo "$DEPOT" \
   --title "Gramatix $VERSION" \
-  --notes "Download the DMG, drag Gramatix onto Applications, and grant Accessibility in System Settings."
+  --notes "$CORPS"
 
 echo
 echo "Publié : https://github.com/$DEPOT/releases/tag/v$VERSION"
