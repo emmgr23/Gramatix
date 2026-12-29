@@ -951,6 +951,9 @@
         }
       }
     },
+    "Apple Intelligence is already connected" : {
+
+    },
     "Archive (%lld)" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4162,6 +4165,9 @@
         }
       }
     },
+    "Nothing to set up, nothing to pay, and nothing leaves your Mac. It corrects, translates, rephrases, changes tone, and finds synonyms, right now." : {
+
+    },
     "Off keeps Gramatix in the menu bar only. The menu-bar icon is always shown." : {
       "localizations" : {
         "es" : {
@@ -6245,6 +6251,9 @@
 
     },
     "Welcome to Gramatix" : {
+
+    },
+    "What it does not do: grammar rules, explanations, practice cards, etymology, false friends and pronunciation. Those need a connected AI." : {
 
     },
     "What this means for the free models" : {

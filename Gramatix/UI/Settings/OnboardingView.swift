@@ -93,7 +93,22 @@ struct OnboardingView: View {
 
     private var connect: some View {
         VStack(alignment: .leading, spacing: 16) {
-            stepHeader("Connect a free AI", "Gramatix uses an AI model you connect with your own key. The free tiers are plenty for everyday use and need no credit card. Pick one:")
+
+            // CE QUI MARCHE DÉJÀ, AVANT CE QU'IL FAUDRAIT FAIRE. Cet écran
+            // ouvrait sur « connecte une IA » : une tâche, avant même d'avoir
+            // montré que l'application fonctionne. Depuis qu'Apple est branché
+            // tout seul, la vérité est plus simple : ça marche déjà, et une clé
+            // ajoute quelque chose. Il faut le dire dans cet ordre.
+            if services.preferences.profiles.contains(where: { $0.backend == .apple }) {
+                appleAlready
+            }
+
+            stepHeader(services.preferences.profiles.isEmpty
+                       ? "Connect a free AI"
+                       : "Want everything? Connect an AI",
+                       services.preferences.profiles.isEmpty
+                       ? "Gramatix uses an AI model you connect with your own key. The free tiers are plenty for everyday use and need no credit card. Pick one:"
+                       : "Optional, and free: the tiers below need no credit card. They unlock the grammar rules, the explanations and the practice cards, which need more reasoning than a small on-device model can give.")
 
             if services.preferences.activeProfile != nil {
                 Label("Connected: \(services.preferences.activeProfile!.name)", systemImage: "checkmark.circle.fill")
@@ -156,6 +171,34 @@ struct OnboardingView: View {
                 }
             }
         }
+    }
+
+    /// Ce que la personne a DÉJÀ, sans rien avoir fait, et ce qui lui manque.
+    /// Dit dans cet ordre : d'abord ce qui marche, ensuite ce qui s'ajoute.
+    private var appleAlready: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 9) {
+                Image(systemName: "checkmark.seal.fill")
+                    .foregroundStyle(.green)
+                Text("Apple Intelligence is already connected")
+                    .font(.system(size: 13.5, weight: .semibold))
+            }
+
+            Text("Nothing to set up, nothing to pay, and nothing leaves your Mac. It corrects, translates, rephrases, changes tone, and finds synonyms, right now.")
+                .rowHint()
+
+            // LA LIMITE EST DITE ICI, PAS DÉCOUVERTE PLUS TARD. Un petit modèle
+            // ne répond jamais « je ne sais pas » : il invente. Les actions qui
+            // demandent de la connaissance ne lui sont donc pas confiées, et il
+            // vaut mieux l'apprendre maintenant que devant une étymologie
+            // fausse.
+            Text("What it does not do: grammar rules, explanations, practice cards, etymology, false friends and pronunciation. Those need a connected AI.")
+                .rowHint()
+        }
+        .padding(13)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.green.opacity(0.07), in: RoundedRectangle(cornerRadius: 10))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.green.opacity(0.25)))
     }
 
     private var languages: some View {

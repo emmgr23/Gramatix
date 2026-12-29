@@ -67,6 +67,16 @@ enum GuideArticles {
                 note: "The key is stored in your Mac's Keychain. It never passes through any server of mine, because there is no server of mine."),
 
             GuideArticle(
+                "apple",
+                "Do I have to connect an AI at all?",
+                "No. Apple Intelligence is connected for you on first launch, on this Mac, with no key and no account. It corrects, translates, rephrases, changes tone and finds synonyms.",
+                steps: [
+                    GuideStep("It appears like any other connection, at the top of the list.",
+                              section: .integrations, anchor: "api.connections"),
+                ],
+                note: "What it does not do: grammar rules, explanations, practice cards, etymology, false friends and pronunciation. A model that small does not say \"I do not know\", it invents, so those actions are simply not offered to it. Connect any AI and they come back."),
+
+            GuideArticle(
                 "tutorial",
                 "Can I see the first-run guide again?",
                 "Yes, at any time, from General. It walks through the permission, the connection and the gesture.",

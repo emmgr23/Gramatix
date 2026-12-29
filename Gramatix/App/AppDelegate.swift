@@ -63,6 +63,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             openMainWindow()
         }
 
+        // LIVRÉE BRANCHÉE (29/12, demande d'emm). Jusqu'ici une installation
+        // neuve ne savait rien faire : il fallait d'abord aller se créer un
+        // compte ailleurs, y fabriquer une clé, la coller. Le premier geste
+        // demandé à quelqu'un qui vient d'installer une application de
+        // correction était de quitter l'application.
+        //
+        // Quand le modèle d'Apple est disponible et qu'aucune connexion
+        // n'existe, on la branche. La personne corrige sa première phrase sans
+        // avoir rien configuré, et le tutoriel lui explique ensuite ce qu'une
+        // clé ajoute.
+        //
+        // APRÈS le test du tutoriel, et c'est volontaire : ajoutée avant, elle
+        // ferait croire à une installation déjà configurée, et le nouvel
+        // arrivant ne verrait jamais le tutoriel.
+        connectAppleIfNothingElse()
+
         // EN DÉVELOPPEMENT, LA FENÊTRE S'OUVRE SEULE. Gramatix est une
         // application de barre des menus : sa fenêtre n'existe qu'après un clic
         // sur l'icône. C'est juste pour l'usage, et pénible pour qui la
@@ -72,6 +88,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         #if DEBUG
         openMainWindow()
         #endif
+    }
+
+    /// Branche le modèle embarqué d'Apple si rien n'est connecté. Ne touche à
+    /// rien dès qu'une connexion existe, même désactivée : un choix déjà fait
+    /// ne se défait pas tout seul.
+    private func connectAppleIfNothingElse() {
+        guard services.preferences.profiles.isEmpty,
+              AppleProvider.availability == .ready else { return }
+        let profile = APIProfile(name: "Apple Intelligence", backend: .apple, model: "")
+        services.preferences.upsertProfile(profile, apiKey: "")
+        services.preferences.connect(profile)
+        GramatixLog.info("première ouverture : Apple Intelligence branché tout seul")
     }
 
     // MARK: Dock presence & icon (user-configurable)
