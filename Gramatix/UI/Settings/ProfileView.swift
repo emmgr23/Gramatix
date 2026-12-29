@@ -301,6 +301,7 @@ struct ProfileView: View {
                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(.quaternary, lineWidth: 0.5))
+            .guideAnchor("profile.languages")
         }
     }
 

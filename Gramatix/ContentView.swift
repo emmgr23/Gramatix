@@ -27,7 +27,7 @@ struct LiquidGlassBackdrop: NSViewRepresentable {
 
 enum SidebarItem: String, CaseIterable, Identifiable {
     case profile, memory, general, workspace, history, feedback, report, integrations, advanced
-    case apps
+    case apps, help
     case control   // [CONTROL BETA]
     var id: String { rawValue }
 
@@ -43,6 +43,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .report:       return "Report"
         case .apps:         return "My apps"
         case .advanced:     return "Advanced"
+        case .help:         return "Help"
         case .control:      return "Control"   // [CONTROL BETA]
         }
     }
@@ -58,6 +59,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .report:       return "exclamationmark.bubble.fill"
         case .apps:         return "square.grid.2x2.fill"
         case .advanced:     return "ladybug.fill"
+        case .help:         return "questionmark.circle.fill"
         case .control:      return "circle.hexagongrid.fill"   // [CONTROL BETA]
         }
     }
@@ -76,6 +78,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .apps:         return .green
         case .integrations: return .teal
         case .advanced:     return .pink
+        case .help:         return .blue
         case .control:      return .cyan   // [CONTROL BETA]
         }
     }
@@ -214,6 +217,9 @@ struct MainWindowView: View {
     /// destination « portée à une langue » : ces écrans n'existent plus.
     @State private var section: SidebarItem = .profile
 
+    /// Le guide, pour savoir s'il demande un halo quelque part.
+    @ObservedObject private var guide = GramatixGuide.shared
+
     @AppStorage("onboardingCompleted") private var onboardingCompleted = false
 
     /// L'ORDRE DU MENU, FIXE ET VOULU : un menu qu'on peut réarranger est un
@@ -239,6 +245,11 @@ struct MainWindowView: View {
     private var menuItems: [SidebarItem] {
         var items = Self.commonItems
         if services.featureBoard.isAdmin { items.append(.advanced) }
+        // AIDE EST TOUJOURS LA DERNIÈRE, et c'est une règle, pas un hasard.
+        // Une porte de sortie se cherche au même endroit à chaque fois ; si
+        // elle se déplaçait selon qu'on est admin ou non, elle cesserait d'être
+        // un repère.
+        items.append(.help)
         return items
     }
 
@@ -365,6 +376,45 @@ struct MainWindowView: View {
     private var content: some View {
         view(for: section)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            // « MONTRE-MOI » DESSINE ICI, ET NULLE PART AILLEURS. Les pages
+            // posent des noms avec `.guideAnchor(_:)` sans rien savoir du
+            // guide ; la racine les ramasse et éclaire celui qu'on demande.
+            // Un nom qui n'est plus posé nulle part n'éclaire rien et ne casse
+            // rien : la personne arrive quand même sur la bonne page.
+            .overlayPreferenceValue(GuideAnchorKey.self) { anchors in
+                GeometryReader { geo in
+                    if let name = guide.spotlight, let anchor = anchors[name] {
+                        GuideSpotlight(rect: geo[anchor])
+                    }
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if let showing = guide.showing { showingBanner(showing) }
+            }
+    }
+
+    /// La phrase du guide pendant qu'il montre, et le moyen de l'arrêter.
+    private func showingBanner(_ text: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "hand.point.up.left.fill")
+                .font(.system(size: 12))
+                .foregroundStyle(Color.accentColor)
+            Text(text)
+                .font(.system(size: 12.5))
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Button("Stop") { guide.stopShowing() }
+                .buttonStyle(.plain)
+                .rowMeta()
+        }
+        .padding(.horizontal, 15)
+        .padding(.vertical, 11)
+        .frame(maxWidth: 520)
+        .background(.regularMaterial, in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08)))
+        .shadow(color: .black.opacity(0.2), radius: 14, y: 5)
+        .padding(.bottom, 22)
+        .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
     /// Un compteur à signaler sur une icône. Aujourd'hui il n'y en a qu'un :
@@ -396,6 +446,7 @@ struct MainWindowView: View {
         case .report:       ReportView()
         case .apps:         AppsView()
         case .advanced:     AdvancedSettingsView()
+        case .help:         SectionPage(fill: .filling) { GuideView() }
         case .control:      ControlSettingsView()   // [CONTROL BETA]
         }
     }
@@ -530,6 +581,7 @@ struct GeneralSettingsView: View {
                     }
                 }
             }
+            .guideAnchor("general.permissions")
 
             Section("Trigger") {
                 // Mouse — always the right-click hold (left-click can't work: it
@@ -593,17 +645,21 @@ struct GeneralSettingsView: View {
                     .rowHint()
 
                 // Hold duration — universal (applies to both mouse and keyboard).
-                HStack {
-                    Text("Hold duration")
-                    Spacer()
-                    Text(String(format: "%.1f s", services.preferences.triggerHoldSeconds))
-                        .foregroundStyle(.secondary)
+                VStack(spacing: 6) {
+                    HStack {
+                        Text("Hold duration")
+                        Spacer()
+                        Text(String(format: "%.1f s", services.preferences.triggerHoldSeconds))
+                            .foregroundStyle(.secondary)
+                    }
+                    Slider(value: Binding(
+                        get: { services.preferences.triggerHoldSeconds },
+                        set: { services.preferences.triggerHoldSeconds = $0; services.applyTriggerSettings() }
+                    ), in: 0.3...1.5, step: 0.1)
                 }
-                Slider(value: Binding(
-                    get: { services.preferences.triggerHoldSeconds },
-                    set: { services.preferences.triggerHoldSeconds = $0; services.applyTriggerSettings() }
-                ), in: 0.3...1.5, step: 0.1)
+                .guideAnchor("general.hold")
             }
+            .guideAnchor("general.trigger")
 
             Section("Appearance") {
                 Toggle("Show icon in the Dock", isOn: Binding(
@@ -646,6 +702,7 @@ struct GeneralSettingsView: View {
                         .rowHint()
                 }
             }
+            .guideAnchor("general.appearance")
 
             Section("App language") {
                 Picker("Language", selection: Binding(
@@ -726,10 +783,12 @@ struct GeneralSettingsView: View {
                     Label("Add language", systemImage: "plus")
                 }
             }
+            .guideAnchor("general.languages")
 
             Section("Updates") {
                 UpdateCard()
             }
+            .guideAnchor("general.update")
 
             // DEUX ÉCRANS, PAS DEUX ONGLETS (28/12). Ils ont vécu une journée
             // dans la pilule du haut, qui porte déjà huit icônes : deux de
@@ -754,6 +813,7 @@ struct GeneralSettingsView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .guideAnchor("general.tutorial")
 
             Section("Feature requests and reports") {
                 VStack(alignment: .leading, spacing: 10) {
@@ -775,6 +835,7 @@ struct GeneralSettingsView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .guideAnchor("general.feedback")
 
             }   // end Form
         }       // end VStack
@@ -910,6 +971,7 @@ struct WorkspaceSettingsView: View {
                     Label("New card", systemImage: "plus")
                 }
                 .buttonStyle(.borderless)
+                .guideAnchor("cards.new")
                 .help("New card from a template")
                 .popover(isPresented: $showTemplates, arrowEdge: .bottom) {
                     templateGallery
@@ -921,6 +983,7 @@ struct WorkspaceSettingsView: View {
                 }
                 .padding(.bottom, 2)
             }
+            .guideAnchor("cards.list")
         }
         .padding(.horizontal, 28)
         .padding(.top, 22)
@@ -1123,12 +1186,13 @@ struct WorkspaceSettingsView: View {
                     // bloc « Card ». Trois choses différentes, le même mot, sur
                     // le même écran : il faut relire pour savoir de laquelle on
                     // parle, et une interface ne doit jamais se faire relire.
-                    settingsCard("Actions") { cardActions(ci) }
+                    settingsCard("Actions") { cardActions(ci) }.guideAnchor("cards.actions")
                     settingsCard("This card") {
                         cardMeta(ci)
                         Divider().opacity(0.25)
                         cardAppearance(ci)
                     }
+                    .guideAnchor("cards.meta")
                 } else {
                     settingsCard("This card") {
                         Text("Select a card to edit.").foregroundStyle(.secondary)

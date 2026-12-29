@@ -145,9 +145,9 @@ struct IntegrationsView: View {
                         : UIText.t("Gramatix talks to the AI you connect here. Your key stays in your Mac's Keychain, and nothing passes through me.",
                                    in: services.preferences.appLanguage)) {
                 noticesBanner
-                connectionsSection
+                connectionsSection.guideAnchor("api.connections")
                 Divider()
-                addSection
+                addSection.guideAnchor("api.add")
             }
             .navigationDestination(for: APIProfile.self) { ProfileEditorView(editing: $0) }
             .navigationDestination(for: AIModule.self) { ProfileEditorView(newFrom: $0) }

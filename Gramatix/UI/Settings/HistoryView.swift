@@ -107,6 +107,7 @@ struct HistoryView: View {
                             }
                         }
                         .scrollIndicators(.hidden)
+                        .guideAnchor("history.list")
                         Divider()
                         historyLimitFooter
                     }

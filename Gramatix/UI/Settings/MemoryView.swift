@@ -263,6 +263,7 @@ struct MemorySection: View {
                 Label(L("Add a language"), systemImage: "plus")
             }
             .menuStyle(.borderlessButton).fixedSize().padding(.top, 4)
+            .guideAnchor("memory.add")
         }
         .frame(maxWidth: .infinity).padding(.vertical, 60)
     }
