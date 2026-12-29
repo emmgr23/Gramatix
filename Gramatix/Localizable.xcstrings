@@ -2651,6 +2651,7 @@
 
     },
     "For the clearest, most reliable explanations, use a top-tier model (Claude, GPT-4 class). You can start free and regenerate your rules with a better model at any time — nothing is lost." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -2665,6 +2666,9 @@
           }
         }
       }
+    },
+    "For the clearest, most reliable explanations, use a top-tier model (Claude, GPT-4 class). You can start free and regenerate your rules with a better model at any time, nothing is lost." : {
+
     },
     "Forming" : {
       "extractionState" : "stale",
@@ -5444,6 +5448,9 @@
     "Show key" : {
 
     },
+    "Show less" : {
+
+    },
     "Show the answer" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6210,6 +6217,9 @@
 
     },
     "Welcome to Gramatix" : {
+
+    },
+    "What this means for the free models" : {
 
     },
     "What's missing or wrong? Gramatix will revise the card." : {

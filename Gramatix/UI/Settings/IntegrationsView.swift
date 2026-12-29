@@ -134,8 +134,16 @@ struct IntegrationsView: View {
 
     var body: some View {
         NavigationStack {
-            SectionPage(subtitle: services.preferences.activeProfile
-                            .map { "Connected: \($0.name)" } ?? "No engine connected") {
+            // LE SOUS-TITRE D'UNE PAGE DIT À QUOI ELLE SERT, pas quel est son
+            // état du moment. « Connected: Alter » flottait seul en haut, en
+            // petit, et répétait la pastille verte posée trois lignes plus bas
+            // sur la ligne d'Alter. Quand RIEN n'est connecté, en revanche,
+            // l'état est la chose la plus utile à dire, et il reste.
+            SectionPage(subtitle: services.preferences.activeProfile == nil
+                        ? UIText.t("No engine connected yet. Pick one below, paste your key, and Gramatix is ready.",
+                                   in: services.preferences.appLanguage)
+                        : UIText.t("Gramatix talks to the AI you connect here. Your key stays in your Mac's Keychain, and nothing passes through me.",
+                                   in: services.preferences.appLanguage)) {
                 noticesBanner
                 connectionsSection
                 Divider()
@@ -257,21 +265,54 @@ struct IntegrationsView: View {
 /// corrects well, but the LEARNING content (rules, explanations) scales with the
 /// model's reasoning ability. Calm and factual — no scare tactics.
 struct ModelQualityNote: View {
+
+    /// REPLIÉ PAR DÉFAUT (29/12). Trois paragraphes, cent dix mots, toujours
+    /// dépliés, en tête de « Add a connection » : c'était le bloc le plus lourd
+    /// de la page, et il se tenait entre la personne et la seule chose qu'elle
+    /// était venue faire, choisir une connexion.
+    ///
+    /// RIEN N'EST SUPPRIMÉ, et c'est la condition. Ce texte dit une vérité
+    /// inconfortable sur les petits modèles, et la cacher serait malhonnête.
+    /// La ligne qui rassure reste visible, les deux paragraphes qui nuancent
+    /// attendent d'être demandés. On ne gagne pas en clarté en retirant ce qui
+    /// gêne, on y gagne en le rangeant.
+    @State private var expanded = false
+
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "graduationcap.fill")
                 .font(.callout)
                 .foregroundStyle(.tint)
                 .padding(.top, 1)
+
             VStack(alignment: .leading, spacing: 5) {
                 Text("Model quality and your grammar rules")
                     .font(.subheadline.weight(.semibold))
+
                 Text("Correction, translation and rephrasing work well on every supported model, including the free tiers.")
                     .font(.caption).foregroundStyle(.secondary)
-                Text("The learning content is more demanding. Grammar rules, explanations and practice cards require real reasoning, so their quality scales with the model: a small free model can occasionally produce an imprecise or clumsy rule. Gramatix compensates automatically (focused examples, a fact-check pass) and every rule can be regenerated in one click.")
-                    .font(.caption).foregroundStyle(.secondary)
-                Text("For the clearest, most reliable explanations, use a top-tier model (Claude, GPT-4 class). You can start free and regenerate your rules with a better model at any time — nothing is lost.")
-                    .font(.caption).foregroundStyle(.secondary)
+
+                if expanded {
+                    Text("The learning content is more demanding. Grammar rules, explanations and practice cards require real reasoning, so their quality scales with the model: a small free model can occasionally produce an imprecise or clumsy rule. Gramatix compensates automatically (focused examples, a fact-check pass) and every rule can be regenerated in one click.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    Text("For the clearest, most reliable explanations, use a top-tier model (Claude, GPT-4 class). You can start free and regenerate your rules with a better model at any time, nothing is lost.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+
+                Button {
+                    withAnimation(.easeInOut(duration: 0.22)) { expanded.toggle() }
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(expanded ? "Show less" : "What this means for the free models")
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 9, weight: .semibold))
+                            .rotationEffect(.degrees(expanded ? 180 : 0))
+                    }
+                    .font(.caption)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.tint)
+                .padding(.top, 1)
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)

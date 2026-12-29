@@ -62,6 +62,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if !UserDefaults.standard.bool(forKey: "onboardingCompleted") {
             openMainWindow()
         }
+
+        // EN DÉVELOPPEMENT, LA FENÊTRE S'OUVRE SEULE. Gramatix est une
+        // application de barre des menus : sa fenêtre n'existe qu'après un clic
+        // sur l'icône. C'est juste pour l'usage, et pénible pour qui la
+        // fabrique, qui veut voir sa page à chaque compilation et doit viser
+        // une icône de 18 points à chaque fois. Rien de tout ça n'existe dans
+        // la version publiée, où l'application doit rester discrète.
+        #if DEBUG
+        openMainWindow()
+        #endif
     }
 
     // MARK: Dock presence & icon (user-configurable)
