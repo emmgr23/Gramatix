@@ -149,8 +149,27 @@ echo "=== 2. La signature, telle qu'elle est scellée ==="
 codesign --verify --deep --strict --verbose=2 "$APP"
 # Le runtime durci est EXIGÉ par la notarisation : sans lui Apple refuse, et on
 # ne l'apprendrait qu'après plusieurs minutes d'attente.
-codesign -d --verbose=2 "$APP" 2>&1 | grep -q "flags=.*runtime" \
-  || { echo "ARRÊT : le runtime durci n'est pas activé."; exit 1; }
+#
+# PAS DE TUYAU ICI, ET C'EST LE FOND DU PROBLÈME DU 29/12. La ligne était :
+#
+#     codesign -d --verbose=2 "$APP" 2>&1 | grep -q "flags=.*runtime" || ARRÊT
+#
+# `grep -q` sort dès la PREMIÈRE correspondance et ferme le tuyau. `codesign`,
+# qui écrit encore, reçoit un SIGPIPE et meurt avec le code 141. Avec
+# `pipefail`, c'est ce 141 qui devient le résultat du tuyau, et le script
+# s'arrêtait en annonçant que le runtime durci manquait alors qu'il était là.
+# L'archivage et l'export, trois minutes, étaient perdus sur une illusion.
+#
+# Le sceau est donc lu d'abord, puis examiné en mémoire. Aucun tuyau, aucun
+# signal, et le sceau s'affiche quand il n'est pas conforme : un arrêt doit
+# montrer ce qu'il a vu, sinon il fait deviner.
+SCEAU="$(codesign -d --verbose=2 "$APP" 2>&1 || true)"
+if [[ "$SCEAU" != *"flags="*"runtime"* ]]; then
+  echo "ARRÊT : le runtime durci n'est pas activé."
+  echo "Voici le sceau tel qu'il a été lu :"
+  printf '%s\n' "$SCEAU" | sed 's/^/  /'
+  exit 1
+fi
 echo "Runtime durci : oui"
 codesign -d --entitlements - --xml "$APP" 2>/dev/null | plutil -p - | sed 's/^/  /'
 
@@ -205,7 +224,10 @@ PYTHONPATH="$T/py" /usr/bin/python3 -m dmgbuild -s "$T/r.py" "Gramatix $VERSION"
 codesign --force --timestamp --sign "$SIGNATURE" "$T/v.dmg"
 xcrun notarytool submit "$T/v.dmg" --keychain-profile "$PROFIL" --wait 2>&1 | grep -E "id:|status" | tail -2
 xcrun stapler staple "$T/v.dmg" | tail -1
-spctl -a -t open --context context:primary-signature -vv "$T/v.dmg" 2>&1 | head -2
+# `|| true` pour la même raison qu'à l'étape 2 : `head` ferme le tuyau et
+# `spctl` meurt d'un SIGPIPE que `pipefail` transformerait en arrêt, ici à
+# deux pas de la publication.
+spctl -a -t open --context context:primary-signature -vv "$T/v.dmg" 2>&1 | head -2 || true
 
 echo
 echo "=== 6. Ce qu'il y a vraiment dans l'image ==="
