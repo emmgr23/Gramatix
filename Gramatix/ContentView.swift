@@ -508,34 +508,47 @@ private struct WindowTitleDragSurface: NSViewRepresentable {
         // La fenêtre n'a pas besoin d'être au premier plan pour qu'on l'attrape.
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
-        // ON SUIT LA SOURIS NOUS-MÊMES (2026-09-12).
+        // DÉCIDER NOUS-MÊMES, DÉPLACER AVEC APPKIT (corrigé le 30/12).
         //
-        // `performDrag(with:)` confie le geste à AppKit, qui garde le droit de
-        // ne rien faire, sans le dire. On lit donc `NSEvent.mouseLocation` et on
-        // pose la frame, comme la poignée de redimensionnement de la carte : le
-        // déplacement ne dépend plus d'aucune permission implicite.
+        // Le 12 septembre, le déplacement est passé en manuel : à chaque
+        // `mouseDragged`, on lisait la souris et on posait la frame avec
+        // `setFrameOrigin`. La raison était bonne, `performDrag(with:)` appelé
+        // depuis `mouseDown` peut ne rien faire sans le dire, et il fallait
+        // d'abord distinguer un clic d'un glissement.
+        //
+        // LE PRIX EN ÉTAIT VISIBLE, et emm l'a filmé le 30 décembre : pendant
+        // le déplacement, le contenu débordait du cadre, en bas et sur les
+        // côtés. Le verre liquide n'est pas dessiné dans la fenêtre, il vit
+        // dans une fenêtre ENFANT que macOS gère lui-même, `_NSGlassEffectWindow`
+        // dans les journaux. Déplacer le parent image par image depuis le fil
+        // principal la laisse suivre avec un temps de retard, et ce décalage
+        // EST le glitch. Le serveur de fenêtres déplace les deux ensemble ;
+        // nous, non.
+        //
+        // D'où ce partage : on garde la décision, on rend le mouvement. Le
+        // seuil de deux points distingue toujours le clic du glissement, et au
+        // premier vrai mouvement on passe la main à AppKit, qui déplace tout
+        // d'un bloc. `performDrag` est appelé depuis `mouseDragged`, avec un
+        // vrai événement de glissement, ce qui est précisément le cas où il ne
+        // refuse pas.
         private var mouseStart = NSPoint.zero
-        private var originStart = NSPoint.zero
         private var moved = false
 
         override func mouseDown(with event: NSEvent) {
             guard let window else { super.mouseDown(with: event); return }
             if !window.isMovable { window.isMovable = true }
             mouseStart = NSEvent.mouseLocation
-            originStart = window.frame.origin
             moved = false
         }
 
         override func mouseDragged(with event: NSEvent) {
-            guard let window else { return }
+            guard let window, !moved else { return }
             let now = NSEvent.mouseLocation
-            let dx = now.x - mouseStart.x
-            let dy = now.y - mouseStart.y
             // Deux points de tolérance : une main qui clique n'est jamais
             // parfaitement immobile, un déplacement réel dépasse toujours ça.
-            if !moved, abs(dx) < 2, abs(dy) < 2 { return }
+            guard abs(now.x - mouseStart.x) >= 2 || abs(now.y - mouseStart.y) >= 2 else { return }
             moved = true
-            window.setFrameOrigin(NSPoint(x: originStart.x + dx, y: originStart.y + dy))
+            window.performDrag(with: event)
         }
 
         override func mouseUp(with event: NSEvent) {

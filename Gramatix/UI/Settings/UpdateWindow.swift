@@ -30,6 +30,73 @@
 import AppKit
 import SwiftUI
 
+// MARK: - Les couleurs et les boutons de Vigyl, portés tels quels
+
+/// LA MÊME FENÊTRE QUE DANS VIGYL, À LA COULEUR PRÈS (30/12).
+///
+/// emm, après l'avoir essayée : « je n'aime pas vraiment la fenêtre flottante
+/// qui apparaît, je préfère beaucoup la fenêtre Vigyl, est-ce que tu pourrais
+/// faire exactement pareil ».
+///
+/// La structure était déjà la bonne, c'est la matière qui différait : la
+/// version de Gramatix empruntait les couleurs et les boutons du système,
+/// gris et plats, là où celle de Vigyl pose un fond franc et deux boutons
+/// dessinés. Les valeurs ci-dessous viennent de `Thème.swift` de Vigyl, sans
+/// rien réinterpréter.
+///
+/// ELLES VIVENT ICI ET NULLE PART AILLEURS. Gramatix a sa propre identité dans
+/// ses pages ; seule cette fenêtre emprunte celle de Vigyl, parce que c'est
+/// celle-là qu'emm veut voir. Les poser dans `BoardStyle` les répandrait
+/// partout, ce que personne n'a demandé.
+private enum Vig {
+    private static func adapted(dark: NSColor, light: NSColor) -> Color {
+        Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light })
+    }
+    private static func hex(_ h: UInt32) -> NSColor {
+        NSColor(srgbRed: CGFloat((h >> 16) & 0xFF) / 255, green: CGFloat((h >> 8) & 0xFF) / 255,
+                blue: CGFloat(h & 0xFF) / 255, alpha: 1)
+    }
+    private static func grey(_ v: CGFloat, _ a: CGFloat = 1) -> NSColor { NSColor(white: v, alpha: a) }
+
+    static let window = adapted(dark: hex(0x141518), light: hex(0xF4F4F6))
+    static let relief = adapted(dark: hex(0x212227), light: hex(0xEDEDF0))
+    static let strongLine = adapted(dark: grey(1, 0.10), light: grey(0, 0.12))
+    static let text = adapted(dark: grey(1, 0.93), light: grey(0, 0.88))
+    static let secondary = adapted(dark: grey(1, 0.56), light: grey(0, 0.55))
+    static let blue = adapted(dark: hex(0x4DB8FF), light: hex(0x0A84FF))
+    static let buttonRadius: CGFloat = 10
+}
+
+/// Le bouton plein : l'action principale. Texte noir à 85 % sur le bleu, comme
+/// dans Vigyl, et non blanc : sur ce bleu clair, le blanc manque de contraste.
+private struct FilledButton: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 13.5, weight: .semibold))
+            .foregroundStyle(Color.black.opacity(0.85))
+            .padding(.horizontal, 15).padding(.vertical, 8)
+            .background(Vig.blue.opacity(!enabled ? 0.35 : (configuration.isPressed ? 0.8 : 1)),
+                        in: .rect(cornerRadius: Vig.buttonRadius, style: .continuous))
+            .contentShape(.rect)
+    }
+}
+
+/// Le bouton neutre : tout ce qui n'engage à rien.
+private struct NeutralButton: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 13.5, weight: .medium))
+            .foregroundStyle(Vig.text)
+            .padding(.horizontal, 15).padding(.vertical, 8)
+            .background(Vig.relief.opacity(configuration.isPressed ? 0.7 : 1),
+                        in: .rect(cornerRadius: Vig.buttonRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Vig.buttonRadius, style: .continuous)
+                .strokeBorder(Vig.strongLine, lineWidth: 1))
+            .contentShape(.rect)
+    }
+}
+
 @MainActor
 final class UpdateWindow {
 
@@ -96,6 +163,7 @@ private struct UpdateWindowView: View {
         .padding(.top, 24)
         .padding(.bottom, 20)
         .frame(width: 440)
+        .background(Vig.window)
         // Échap ferme, SAUF pendant le travail : une fenêtre qui disparaît
         // pendant qu'elle remplace l'application laisse croire à un plantage.
         .onExitCommand {
@@ -109,7 +177,8 @@ private struct UpdateWindowView: View {
             title(bt(BoardPhrase.updateLooking))
             ProgressView().progressViewStyle(.linear).padding(.top, 16)
             buttons {
-                Button(bt(BoardPhrase.cancel)) { close() }.keyboardShortcut(.cancelAction)
+                Button(bt(BoardPhrase.cancel)) { close() }
+                    .buttonStyle(NeutralButton()).keyboardShortcut(.cancelAction)
             }
         } else {
             switch update.state {
@@ -129,9 +198,10 @@ private struct UpdateWindowView: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(ByteCountFormatter.string(fromByteCount: Int64(release.bytes), countStyle: .file))
                 .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Vig.text)
             Text(bt(BoardPhrase.updateCurrent).replacingOccurrences(of: "{v}", with: AppUpdate.version))
                 .font(.system(size: 12.5))
-                .foregroundStyle(BoardStyle.dim)
+                .foregroundStyle(Vig.secondary)
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.top, 8)
@@ -142,23 +212,24 @@ private struct UpdateWindowView: View {
             ScrollView {
                 Text(verbatim: release.notes)
                     .font(.system(size: 12.5))
-                    .foregroundStyle(BoardStyle.dim)
+                    .foregroundStyle(Vig.secondary)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(12)
             }
             .frame(height: 120)
-            .boardCard(10)
+            .background(Vig.relief, in: .rect(cornerRadius: 10, style: .continuous))
             .padding(.top, 14)
         }
 
+        // DEUX BOUTONS, PAS TROIS. Le lien vers la page de la version était
+        // au même rang qu'« Annuler » et « Installer », alors qu'il n'est ni
+        // l'un ni l'autre : il envoie ailleurs. Vigyl n'en a que deux.
         buttons {
-            Link(bt(BoardPhrase.updateNotesPage), destination: release.page)
-                .font(.system(size: 12))
-            Button(bt(BoardPhrase.cancel)) { close() }.keyboardShortcut(.cancelAction)
+            Button(bt(BoardPhrase.cancel)) { close() }
+                .buttonStyle(NeutralButton()).keyboardShortcut(.cancelAction)
             Button(bt(BoardPhrase.updateInstall)) { update.install() }
-                .buttonStyle(.borderedProminent)
-                .keyboardShortcut(.defaultAction)
+                .buttonStyle(FilledButton()).keyboardShortcut(.defaultAction)
         }
     }
 
@@ -170,16 +241,16 @@ private struct UpdateWindowView: View {
             Spacer(minLength: 12)
             Text(verbatim: "\(Int(update.progress * 100)) %")
                 .font(.system(size: 13, weight: .medium).monospacedDigit())
-                .foregroundStyle(BoardStyle.dim)
+                .foregroundStyle(Vig.secondary)
         }
 
         Capsule()
-            .fill(Color.primary.opacity(0.1))
+            .fill(Vig.relief)
             .frame(height: 6)
             .overlay(alignment: .leading) {
                 GeometryReader { geo in
                     Capsule()
-                        .fill(Color.accentColor)
+                        .fill(Vig.blue)
                         .frame(width: max(6, geo.size.width * update.progress))
                 }
             }
@@ -193,6 +264,7 @@ private struct UpdateWindowView: View {
             // Plus d'arrêt possible une fois l'échange commencé : il tient en
             // un instant, et l'interrompre au milieu n'aurait pas de sens.
             Button(bt(BoardPhrase.cancel)) { update.cancel(); close() }
+                .buttonStyle(NeutralButton())
                 .keyboardShortcut(.cancelAction)
                 .disabled(step == .replacing)
                 .opacity(step == .replacing ? 0.4 : 1)
@@ -209,10 +281,10 @@ private struct UpdateWindowView: View {
                 .replacingOccurrences(of: "{why}",
                                       with: why.hasSuffix(".") ? String(why.dropLast()) : why))
         buttons {
-            Button(bt(BoardPhrase.close)) { close() }.keyboardShortcut(.cancelAction)
+            Button(bt(BoardPhrase.close)) { close() }
+                .buttonStyle(NeutralButton()).keyboardShortcut(.cancelAction)
             Button(bt(BoardPhrase.updateRetry)) { update.install() }
-                .buttonStyle(.borderedProminent)
-                .keyboardShortcut(.defaultAction)
+                .buttonStyle(FilledButton()).keyboardShortcut(.defaultAction)
         }
     }
 
@@ -223,9 +295,9 @@ private struct UpdateWindowView: View {
         detail(bt(BoardPhrase.updateCurrent).replacingOccurrences(of: "{v}", with: AppUpdate.version))
         buttons {
             Button(bt(BoardPhrase.updateCheckNow)) { update.checkNow() }
+                .buttonStyle(NeutralButton())
             Button("OK") { close() }
-                .buttonStyle(.borderedProminent)
-                .keyboardShortcut(.defaultAction)
+                .buttonStyle(FilledButton()).keyboardShortcut(.defaultAction)
         }
     }
 
@@ -242,13 +314,14 @@ private struct UpdateWindowView: View {
     private func title(_ text: String) -> some View {
         Text(text)
             .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(Vig.text)
             .fixedSize(horizontal: false, vertical: true)
     }
 
     private func detail(_ text: String) -> some View {
         Text(text)
             .font(.system(size: 12.5))
-            .foregroundStyle(BoardStyle.dim)
+            .foregroundStyle(Vig.secondary)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 8)
     }

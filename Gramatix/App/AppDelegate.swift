@@ -327,15 +327,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
 
+    /// LE MENU AU CLIC GAUCHE (30/12, demande d'emm).
+    ///
+    /// Le clic gauche ouvrait la fenêtre et le clic droit le menu. C'est une
+    /// convention répandue, mais elle cache tout ce qui n'est pas la fenêtre
+    /// derrière un geste que beaucoup de gens ne font jamais sur une icône de
+    /// barre des menus : la carte active, l'historique, la mise à jour.
+    ///
+    /// Les deux boutons ouvrent maintenant le même menu, dont la première
+    /// entrée reste « Ouvrir Gramatix… ». Un clic de plus pour ouvrir la
+    /// fenêtre, et tout le reste cesse d'être invisible.
     @objc private func statusItemClicked(_ sender: Any?) {
-        let event = NSApp.currentEvent
-        let wantsMenu = event?.type == .rightMouseUp
-            || (event?.modifierFlags.contains(.control) ?? false)
-        if wantsMenu {
-            showStatusMenu()
-        } else {
-            openMainWindow()
-        }
+        showStatusMenu()
     }
 
     private func showStatusMenu() {
